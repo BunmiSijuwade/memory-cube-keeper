@@ -282,10 +282,10 @@ function createCubeScene(
   renderer.setClearColor(0x04030c, opts?.clearAlpha ?? 1);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 200);
-  camera.position.set(0, 0, 4.5);
+  const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
+  camera.position.set(0, 0, 7);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
   const dl1 = new THREE.DirectionalLight(0x9b5de5, 1.1);
   dl1.position.set(5, 8, 5);
   scene.add(dl1);
