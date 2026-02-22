@@ -49,7 +49,7 @@ const DashboardPage: React.FC = () => {
   return (
     <div className="relative z-10 min-h-screen px-4 py-12" style={{ background: "var(--mc-bg)" }}>
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
-        <p className="font-logo mb-8 text-center" style={{ fontSize: 18 }}>MemoryCube</p>
+        <p className="font-logo mb-8 text-center cursor-pointer" style={{ fontSize: 18 }} onClick={() => navigate("/")}>MemoryCube</p>
 
         <div className="flex items-center justify-between mb-6">
           <h1

@@ -730,7 +730,7 @@ const CubePage: React.FC = () => {
         className="mc-panel fixed top-0 left-0 right-0 flex items-center justify-between px-5"
         style={{ height: 50, zIndex: 100, borderBottom: "1px solid var(--mc-border)" }}
       >
-        <span className="font-logo" style={{ fontSize: 15 }}>MemoryCube</span>
+        <span className="font-logo cursor-pointer" style={{ fontSize: 15 }} onClick={() => navigate("/")}>MemoryCube</span>
 
         {/* Breadcrumb */}
         <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(226,216,245,0.45)" }}>
