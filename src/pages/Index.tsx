@@ -172,7 +172,7 @@ function buildFaceTexture(face: FaceData, faceIndex: number, photos?: string[]):
   }
 
   // ── CELL LAYOUT ──
-  const cell = sz / 3, pad = 6;
+  const cell = sz / 3, pad = 10;
   const ghostLabels = (face.subLabels || []).slice(0, 3);
   let labelIdx = 0;
 
@@ -297,9 +297,9 @@ function buildFaceTexture(face: FaceData, faceIndex: number, photos?: string[]):
     }
   }
 
-  // Outer accent frame
-  ctx.strokeStyle = face.accentColour + '44';
-  ctx.lineWidth = 2;
+  // Outer accent frame — stronger
+  ctx.strokeStyle = face.accentColour + '88';
+  ctx.lineWidth = 3;
   ctx.strokeRect(2, 2, sz - 4, sz - 4);
 
   const texture = new THREE.CanvasTexture(cv);
@@ -361,10 +361,9 @@ function createCubeScene(
     return m;
   });
 
-  // Per-face coloured edges
+  // Bright edge lines for face separation
   const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(SZ, SZ, SZ));
-  const avgHex = faces.length > 0 ? parseInt(faces[0].accentColour.replace('#',''), 16) : 0xc084fc;
-  const edgeMat = new THREE.LineBasicMaterial({ color: avgHex, transparent: true, opacity: 0.22 });
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0xC084FC, transparent: true, opacity: 0.45 });
   cubeG.add(new THREE.LineSegments(edgeGeo, edgeMat));
 
   // Corner dots with per-face accent cycling
