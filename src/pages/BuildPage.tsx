@@ -21,7 +21,7 @@ const STEPS = [
 
 const BuildPage: React.FC = () => {
   const navigate = useNavigate();
-  const { clusterMode, setClusterMode, photoFiles, thumbnailUrls, addPhotos, setFaces } = useCube();
+  const { clusterMode, setClusterMode, photoFiles, thumbnailUrls, addPhotos, removePhoto, clearPhotos, setFaces } = useCube();
 
   const [isBuilding, setIsBuilding] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -238,27 +238,79 @@ const BuildPage: React.FC = () => {
           <>
             <div className="mt-4 flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: "thin" }}>
               {thumbnailUrls.slice(0, MAX_THUMBS).map((url, i) => (
-                <img
+                <div
                   key={i}
-                  src={url}
-                  alt={`Photo ${i + 1}`}
                   style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 6,
-                    objectFit: "cover",
-                    border: "1px solid var(--mc-border)",
+                    position: 'relative',
+                    width: 80,
+                    height: 80,
+                    borderRadius: 8,
+                    overflow: 'hidden',
+                    cursor: 'pointer',
                     flexShrink: 0,
                   }}
-                />
+                  onMouseEnter={(e) => {
+                    const btns = e.currentTarget.querySelectorAll('.delete-btn') as NodeListOf<HTMLElement>;
+                    btns.forEach((b) => (b.style.opacity = '1'));
+                  }}
+                  onMouseLeave={(e) => {
+                    const btns = e.currentTarget.querySelectorAll('.delete-btn') as NodeListOf<HTMLElement>;
+                    btns.forEach((b) => (b.style.opacity = '0'));
+                  }}
+                >
+                  <img
+                    src={url}
+                    alt={`Photo ${i + 1}`}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                  {/* Dark overlay on hover */}
+                  <div
+                    className="delete-btn"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'rgba(4,3,12,0.35)',
+                      opacity: 0,
+                      transition: 'opacity 0.15s ease',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  {/* Delete button */}
+                  <button
+                    className="delete-btn"
+                    onClick={(e) => { e.stopPropagation(); removePhoto(i); }}
+                    style={{
+                      position: 'absolute',
+                      top: 4,
+                      right: 4,
+                      width: 20,
+                      height: 20,
+                      borderRadius: '50%',
+                      background: 'rgba(4,3,12,0.85)',
+                      border: '1px solid rgba(255,255,255,0.15)',
+                      color: '#E2D8F5',
+                      fontSize: 10,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      opacity: 0,
+                      transition: 'opacity 0.15s ease',
+                      lineHeight: 1,
+                      fontFamily: "'Space Mono', monospace",
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
               ))}
               {photoFiles.length > MAX_THUMBS && (
                 <div
                   className="flex items-center justify-center flex-shrink-0"
                   style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 6,
+                    width: 80,
+                    height: 80,
+                    borderRadius: 8,
                     background: "var(--mc-surface)",
                     border: "1px solid var(--mc-border)",
                     fontFamily: "'Space Mono', monospace",
@@ -272,9 +324,23 @@ const BuildPage: React.FC = () => {
             </div>
 
             {/* Photo count */}
-            <p className="mt-3" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--mc-green)" }}>
-              {photoFiles.length} photos ready
-            </p>
+            <div className="mt-3" style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: 'var(--mc-green)' }}>
+              {photoFiles.length} photo{photoFiles.length !== 1 ? 's' : ''} ready
+              {photoFiles.length > 0 && (
+                <span
+                  onClick={() => clearPhotos()}
+                  style={{
+                    marginLeft: 16,
+                    color: 'rgba(226,216,245,0.3)',
+                    cursor: 'pointer',
+                    fontSize: 10,
+                    textDecoration: 'underline',
+                  }}
+                >
+                  clear all
+                </span>
+              )}
+            </div>
 
             {/* Cluster mode selector */}
             <div className="mt-6">
