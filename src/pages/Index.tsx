@@ -3,27 +3,27 @@ import { Link } from "react-router-dom";
 import * as THREE from "three";
 
 /* ── Face type ── */
-type FaceData = { name: string; emoji: string; accentColour: string; colorBg: string; sub: string; count: number };
+type FaceData = { name: string; emoji: string; accentColour: string; colorBg: string; sub: string; count: number; photos?: string[] };
 
 /* ── GLOBAL FACES (hero cube) ── */
 const GLOBAL_FACES: FaceData[] = [
-  { name:'LAGOS',    emoji:'🌊', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'West Africa · Energy · Home',       count:0 },
-  { name:'LONDON',   emoji:'🌧️', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Grey Skies · Old Streets · Alive',  count:0 },
-  { name:'TOKYO',    emoji:'🏙️', accentColour:'#C084FC', colorBg:'#140a28', sub:'Neon · Chaos · Perfection',         count:0 },
-  { name:'NEW YORK', emoji:'🗽', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'Always Moving · Never Sleeping',    count:0 },
-  { name:'ACCRA',    emoji:'🌅', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Gold Coast · Sun · Rising',         count:0 },
-  { name:'PARIS',    emoji:'🥐', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Light · Stone · Something Eternal', count:0 },
+  { name:'LAGOS',    emoji:'🌊', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'West Africa · Energy · Home',       count:97,  photos:['🌅','👨‍👩‍👧','🍲','🎉','🌴','🥁','🌺','🏠'] },
+  { name:'LONDON',   emoji:'🌧️', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Grey Skies · Old Streets · Alive',  count:213, photos:['🍺','☔','🌿','🎡','🚌','🏛️','☕','🌧️'] },
+  { name:'TOKYO',    emoji:'🏙️', accentColour:'#C084FC', colorBg:'#140a28', sub:'Neon · Chaos · Perfection',         count:189, photos:['🌸','🍱','🚅','⛩️','🍜','🌙','🎌','🏙️'] },
+  { name:'NEW YORK', emoji:'🗽', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'Always Moving · Never Sleeping',    count:521, photos:['🌆','🍕','🎷','🚇','🏙️','🌃','🍔','🎭'] },
+  { name:'ACCRA',    emoji:'🌅', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Gold Coast · Sun · Rising',         count:134, photos:['🌅','🥁','🌺','🏖️','🎉','🍲','🌴','🤝'] },
+  { name:'PARIS',    emoji:'🥐', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Light · Stone · Something Eternal', count:156, photos:['🥐','☕','🌧️','🛤️','🎨','🌃','🗺️','🥖'] },
 ];
 
 /* ── LAGOS CLUSTERS (demo section) ── */
 const LAGOS_CLUSTERS: Record<string, FaceData[]> = {
   neighbourhood: [
-    { name:'LEKKI',      emoji:'🌊', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Modern Lagos · Ocean · New Energy',     count:43 },
-    { name:'BALOGUN',    emoji:'🛍️', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'The Market · Colour · Beautiful Noise', count:38 },
-    { name:'VI',         emoji:'🏙️', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Victoria Island · Glass · Hustle',      count:31 },
-    { name:'LAGOS ISL',  emoji:'⛪', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Old Lagos · History · Character',       count:28 },
-    { name:'IKOYI',      emoji:'🌳', accentColour:'#C084FC', colorBg:'#140a28', sub:'Quiet Streets · Gardens · Old Money',   count:24 },
-    { name:'THE LAGOON', emoji:'🚤', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Water · Sunsets · The Crossing',        count:25 },
+    { name:'LEKKI',      emoji:'🌊', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Modern Lagos · Ocean · New Energy',     count:43, photos:['🌊','🏖️','🌅','🏗️','🌴','🚗','🌃','🍹'] },
+    { name:'BALOGUN',    emoji:'🛍️', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'The Market · Colour · Beautiful Noise', count:38, photos:['🛍️','🌶️','👗','🥁','🎨','🤝','🌺','🏃'] },
+    { name:'VI',         emoji:'🏙️', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Victoria Island · Glass · Hustle',      count:31, photos:['🏙️','🍽️','🚗','💼','🌃','🥂','🏢','🌊'] },
+    { name:'LAGOS ISL',  emoji:'⛪', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Old Lagos · History · Character',       count:28, photos:['⛪','🏛️','🚢','🌅','🏘️','🛶','🌴','📸'] },
+    { name:'IKOYI',      emoji:'🌳', accentColour:'#C084FC', colorBg:'#140a28', sub:'Quiet Streets · Gardens · Old Money',   count:24, photos:['🌳','🏡','🌺','☕','🌿','📖','🦜','🌙'] },
+    { name:'THE LAGOON', emoji:'🚤', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Water · Sunsets · The Crossing',        count:25, photos:['🚤','🌅','🎣','🌊','⛵','🦅','🌸','🌙'] },
   ],
   mood: [
     { name:'ELECTRIC',   emoji:'⚡', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'High energy · Movement · Alive',        count:31 },
@@ -69,76 +69,98 @@ const CLUSTER_PILLS: { key: string; label: string; emoji: string; accent: string
 
 /* ── Shared texture builder ── */
 function buildFaceTexture(face: FaceData, faceIndex: number): THREE.CanvasTexture {
-  const SZ = 512;
-  const cv = document.createElement("canvas");
-  cv.width = SZ; cv.height = SZ;
-  const ctx = cv.getContext("2d")!;
+  const sz = 512;
+  const cv = document.createElement('canvas');
+  cv.width = sz; cv.height = sz;
+  const ctx = cv.getContext('2d')!;
 
-  const baseBg = ctx.createLinearGradient(0, 0, SZ, SZ);
-  baseBg.addColorStop(0, face.colorBg);
-  baseBg.addColorStop(1, face.colorBg + "CC");
-  ctx.fillStyle = baseBg;
-  ctx.fillRect(0, 0, SZ, SZ);
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, sz, sz);
+  bg.addColorStop(0, face.colorBg);
+  bg.addColorStop(1, face.colorBg + '88');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, sz, sz);
 
-  const cellW = SZ / 3, cellH = SZ / 3;
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 3; col++) {
-      const x = col * cellW, y = row * cellH;
-      if (row === 1 && col === 1) {
-        ctx.fillStyle = "rgba(0,0,0,0.75)";
-        ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
-        ctx.strokeStyle = face.accentColour + "66";
+  // Subtle grid lines on the face
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 0.5;
+  for (let gx = 0; gx < sz; gx += sz / 6) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, sz); ctx.stroke();
+  }
+  for (let gy = 0; gy < sz; gy += sz / 6) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(sz, gy); ctx.stroke();
+  }
+
+  const photoEmojis = face.photos || ['📸','📸','📸','📸','📸','📸','📸','📸'];
+  const cell = sz / 3, pad = 7;
+  let photoIdx = 0;
+
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const x = c * cell + pad;
+      const y = r * cell + pad;
+      const w = cell - pad * 2;
+      const h = cell - pad * 2;
+
+      if (r === 1 && c === 1) {
+        // CENTRE CELL — glowing label
+        ctx.fillStyle = 'rgba(0,0,0,0.78)';
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+
+        // Glowing accent border
+        ctx.shadowColor = face.accentColour;
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = face.accentColour + 'BB';
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(x + 2, y + 2, cellW - 4, cellH - 4);
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "28px serif";
-        ctx.fillText(face.emoji, x + cellW / 2, y + cellH / 2 - 10);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Emoji
+        ctx.font = `${sz * 0.09}px serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(face.emoji, x + w / 2, y + h * 0.38);
+
+        // Face name
         ctx.fillStyle = face.accentColour;
-        ctx.font = 'bold 14px "Bebas Neue", sans-serif';
-        ctx.fillText(face.name, x + cellW / 2, y + cellH / 2 + 14);
-        ctx.fillStyle = "rgba(255,255,255,0.35)";
-        ctx.font = "9px monospace";
-        ctx.fillText(face.count + " PHOTOS", x + cellW / 2, y + cellH / 2 + 26);
+        ctx.font = `bold ${sz * 0.065}px "Courier New", monospace`;
+        ctx.fillText(face.name, x + w / 2, y + h * 0.62);
+
+        // Photo count
+        ctx.fillStyle = face.accentColour + '99';
+        ctx.font = `${sz * 0.034}px "Courier New", monospace`;
+        ctx.fillText((face.count || 0) + ' photos', x + w / 2, y + h * 0.78);
       } else {
-        const px = x + 2, py = y + 2, pw = cellW - 4, ph = cellH - 4;
-        const bg = ctx.createLinearGradient(px, py, px + pw, py + ph);
-        bg.addColorStop(0, face.colorBg);
-        bg.addColorStop(1, face.accentColour + "22");
-        ctx.fillStyle = bg;
-        ctx.fillRect(px, py, pw, ph);
+        // OUTER CELL — emoji over dark background
+        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 5);
+        ctx.fill();
 
-        const seed = (faceIndex * 8 + row * 3 + col) * 1664525;
-        const horizonY = py + ph * (0.45 + ((seed % 100) / 100) * 0.2);
-        const layerGrad = ctx.createLinearGradient(px, horizonY, px, py + ph);
-        layerGrad.addColorStop(0, face.accentColour + "33");
-        layerGrad.addColorStop(1, face.colorBg + "CC");
-        ctx.fillStyle = layerGrad;
-        ctx.fillRect(px, horizonY, pw, py + ph - horizonY);
-
-        const diagGrad = ctx.createLinearGradient(px, py, px + pw * 0.6, py + ph * 0.6);
-        diagGrad.addColorStop(0, "rgba(255,255,255,0.04)");
-        diagGrad.addColorStop(1, "transparent");
-        ctx.fillStyle = diagGrad;
-        ctx.fillRect(px, py, pw, ph);
-
-        const vig = ctx.createRadialGradient(px + pw / 2, py + ph / 2, pw * 0.1, px + pw / 2, py + ph / 2, pw * 0.7);
-        vig.addColorStop(0, "transparent");
-        vig.addColorStop(1, "rgba(0,0,0,0.45)");
-        ctx.fillStyle = vig;
-        ctx.fillRect(px, py, pw, ph);
-
-        ctx.strokeStyle = face.accentColour + "18";
+        ctx.strokeStyle = face.accentColour + '22';
         ctx.lineWidth = 0.8;
-        ctx.strokeRect(px, py, pw, ph);
+        ctx.stroke();
+
+        // Large emoji centred in cell
+        ctx.font = `${sz * 0.065}px serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(photoEmojis[photoIdx] || '📸', x + w / 2, y + h * 0.64);
+        photoIdx++;
       }
     }
   }
-  ctx.strokeStyle = face.accentColour + "44";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(2, 2, SZ - 4, SZ - 4);
 
-  return new THREE.CanvasTexture(cv);
+  // Outer accent frame
+  ctx.strokeStyle = face.accentColour + '55';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(2, 2, sz - 4, sz - 4);
+
+  const texture = new THREE.CanvasTexture(cv);
+  texture.needsUpdate = true;
+  return texture;
 }
 
 /* ── Shared cube scene builder ── */
@@ -156,7 +178,7 @@ function createCubeScene(
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 200);
-  camera.position.set(0, 0, 5.5);
+  camera.position.set(0, 0, 4.5);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.35));
   const dl1 = new THREE.DirectionalLight(0x9b5de5, 1.1);
@@ -175,7 +197,7 @@ function createCubeScene(
   scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffb7c5, size: 0.055, transparent: true, opacity: 0.25 })));
 
   const cubeG = new THREE.Group();
-  const SZ = 1.72, HL = SZ / 2;
+  const SZ = 1.75, HL = SZ / 2;
   const faceConfigs = [
     { pos: [HL, 0, 0], rot: [0, Math.PI / 2, 0] },
     { pos: [-HL, 0, 0], rot: [0, -Math.PI / 2, 0] },
@@ -204,7 +226,7 @@ function createCubeScene(
     cubeG.add(d);
   });
 
-  cubeG.rotation.set(0.25, 0.4, 0);
+  cubeG.rotation.set(0.3, 0.5, 0);
   scene.add(cubeG);
 
   return { renderer, scene, camera, cubeG, faceMeshes, edgeMat, pl };
