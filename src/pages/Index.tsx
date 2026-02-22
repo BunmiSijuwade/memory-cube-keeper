@@ -1123,29 +1123,6 @@ const Index: React.FC = () => {
       >
         <span className="font-logo" style={{ fontSize: 17 }}>MemoryCube</span>
 
-        {/* Centre toggle */}
-        <div className="topnav-links" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", display: "flex", alignItems: "center", border: "1px solid var(--mc-border)", borderRadius: 20, padding: 4 }}>
-          {(['sphere', 'cube'] as const).map((m) => (
-            <button
-              key={m}
-              onClick={() => setHeroMode(m)}
-              style={{
-                fontFamily: "'Space Mono', monospace",
-                fontSize: 9,
-                letterSpacing: 1,
-                padding: "5px 16px",
-                borderRadius: 16,
-                border: "none",
-                cursor: "pointer",
-                transition: "all 150ms ease",
-                background: heroMode === m ? "rgba(255,255,255,0.1)" : "transparent",
-                color: heroMode === m ? "#ffffff" : "rgba(226,216,245,0.3)",
-              }}
-            >
-              {m === 'sphere' ? '🌐 SPHERE' : '⬛ CUBE'}
-            </button>
-          ))}
-        </div>
 
         <div className="topnav-links" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <button style={{
@@ -1186,7 +1163,7 @@ const Index: React.FC = () => {
         {/* Bottom-left floating panel — LIVE GLOBE */}
         <div className="hero-floating-panel" style={{
           position: "absolute",
-          bottom: 32,
+          bottom: 40,
           left: 32,
           zIndex: 20,
           pointerEvents: "auto",
@@ -1215,7 +1192,7 @@ const Index: React.FC = () => {
         {/* Bottom-right floating panel — DEMO MEMORIES */}
         <div className="hero-floating-panel" style={{
           position: "absolute",
-          bottom: 32,
+          bottom: 40,
           right: 32,
           zIndex: 20,
           pointerEvents: "auto",
@@ -1245,8 +1222,8 @@ const Index: React.FC = () => {
           position: "absolute",
           top: "50%",
           left: "7vw",
-          transform: "translateY(-50%)",
-          maxWidth: 520,
+          transform: "translateY(-55%)",
+          maxWidth: 480,
           textAlign: "left",
           zIndex: 10,
           pointerEvents: "auto",
