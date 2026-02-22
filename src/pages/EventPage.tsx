@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import ContributorUpload from "@/components/ContributorUpload";
 
 type EventRow = {
   id: string;
@@ -16,6 +17,7 @@ const EventPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [event, setEvent] = useState<EventRow | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [hasAccess, setHasAccess] = useState(false);
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -48,7 +50,7 @@ const EventPage: React.FC = () => {
           .maybeSingle();
 
         if (access) {
-          // Already has access — go to cube view
+          setHasAccess(true);
           setLoading(false);
           return;
         }
@@ -136,6 +138,28 @@ const EventPage: React.FC = () => {
         <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--mc-muted)", marginTop: 8 }}>
           This cube is in view-only mode
         </p>
+      </div>
+    );
+  }
+
+  /* ── Contributor mode (has access) ── */
+  if (event && hasAccess) {
+    return (
+      <div
+        className="relative min-h-screen"
+        style={{ background: "var(--mc-bg)" }}
+      >
+        {/* Placeholder cube area */}
+        <div className="flex min-h-screen flex-col items-center justify-center">
+          <p className="font-logo" style={{ fontSize: 18, marginBottom: 16 }}>MemoryCube</p>
+          <h2 className="font-heading" style={{ fontSize: 32, letterSpacing: 2, color: "var(--mc-text)" }}>
+            {event.name}
+          </h2>
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--mc-muted)", marginTop: 8 }}>
+            Contributor mode
+          </p>
+        </div>
+        <ContributorUpload eventId={event.id} eventName={event.name} />
       </div>
     );
   }
