@@ -133,159 +133,135 @@ async function getPhotosForFace(faceName: string): Promise<string[]> {
   return photos;
 }
 
+function drawArtCell(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, face: FaceData, seed: number) {
+  const v = seed % 3;
+  if (v === 0) {
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, face.colorBg);
+    g.addColorStop(1, face.accentColour + '22');
+    ctx.fillStyle = g;
+  } else if (v === 1) {
+    const g = ctx.createRadialGradient(x + w * 0.4, y + h * 0.4, 0, x + w * 0.4, y + h * 0.4, w * 0.7);
+    g.addColorStop(0, face.accentColour + '28');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+  } else {
+    const g = ctx.createLinearGradient(x, y + h, x + w, y);
+    g.addColorStop(0, face.colorBg + 'CC');
+    g.addColorStop(1, face.accentColour + '18');
+    ctx.fillStyle = g;
+  }
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.fill();
+  // Vignette
+  const vig = ctx.createRadialGradient(x + w / 2, y + h / 2, w * 0.1, x + w / 2, y + h / 2, w * 0.75);
+  vig.addColorStop(0, 'transparent'); vig.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = vig; ctx.fillRect(x, y, w, h);
+  // Ghost label on some art cells
+  if (seed === 1 && face.subLabels?.[0]) {
+    ctx.fillStyle = face.accentColour + '55';
+    ctx.font = `${w * 0.12}px "Courier New", monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText(face.subLabels[0].toUpperCase(), x + w / 2, y + h * 0.88);
+  }
+  ctx.strokeStyle = face.accentColour + '15'; ctx.lineWidth = 0.6;
+  ctx.strokeRect(x, y, w, h);
+}
+
 function buildFaceTexture(face: FaceData, faceIndex: number, photos?: string[]): THREE.CanvasTexture {
   const sz = 512;
   const cv = document.createElement('canvas');
   cv.width = sz; cv.height = sz;
   const ctx = cv.getContext('2d')!;
 
-  // ── FACE BACKGROUND ──
-  const bg = ctx.createLinearGradient(0, 0, sz, sz * 0.8);
+  // Background
+  const bg = ctx.createLinearGradient(0, 0, sz, sz);
   bg.addColorStop(0, face.colorBg);
-  bg.addColorStop(0.6, face.colorBg + 'EE');
-  bg.addColorStop(1, face.colorBg + '99');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, sz, sz);
+  bg.addColorStop(1, face.colorBg + '88');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, sz, sz);
 
-  // Subtle noise texture overlay
-  ctx.strokeStyle = 'rgba(255,255,255,0.025)';
-  ctx.lineWidth = 0.5;
-  for (let gx = 0; gx < sz; gx += sz / 8) {
-    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, sz); ctx.stroke();
-  }
-  for (let gy = 0; gy < sz; gy += sz / 8) {
-    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(sz, gy); ctx.stroke();
-  }
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 0.5;
+  for (let gx = 0; gx < sz; gx += sz / 6) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, sz); ctx.stroke(); }
+  for (let gy = 0; gy < sz; gy += sz / 6) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(sz, gy); ctx.stroke(); }
 
-  // ── CELL LAYOUT ──
-  const cell = sz / 3, pad = 10;
-  const ghostLabels = (face.subLabels || []).slice(0, 3);
-  let labelIdx = 0;
+  const cell = sz / 3, pad = 6;
+
+  // Which outer cell indices get photos vs art (alternating)
+  const photoSlots = [0, 2, 5, 7];
+  let outerIdx = 0;
+  let photoIdx = 0;
 
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
-      const x = c * cell + pad;
-      const y = r * cell + pad;
-      const w = cell - pad * 2;
-      const h = cell - pad * 2;
+      const x = c * cell + pad, y = r * cell + pad;
+      const w = cell - pad * 2, h = cell - pad * 2;
 
       if (r === 1 && c === 1) {
-        // ── CENTRE CELL — the identity ──
-        ctx.fillStyle = 'rgba(0,0,0,0.72)';
-        ctx.beginPath();
-        ctx.roundRect(x, y, w, h, 10);
-        ctx.fill();
-
-        // Glowing border
-        ctx.shadowColor = face.accentColour;
-        ctx.shadowBlur = 20;
-        ctx.strokeStyle = face.accentColour + 'CC';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        // CENTRE CELL
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill();
+        ctx.shadowColor = face.accentColour; ctx.shadowBlur = 18;
+        ctx.strokeStyle = face.accentColour + 'CC'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.shadowBlur = 0;
-
-        // Emoji — large, centred
-        ctx.font = `${sz * 0.1}px serif`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffffff';
+        ctx.font = `${sz * 0.1}px serif`; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff';
         ctx.fillText(face.emoji, x + w / 2, y + h * 0.40);
-
-        // Face name
         ctx.fillStyle = face.accentColour;
         ctx.font = `bold ${sz * 0.07}px "Courier New", monospace`;
         ctx.fillText(face.name, x + w / 2, y + h * 0.64);
-
-        // Count — subtle
         ctx.fillStyle = face.accentColour + '80';
         ctx.font = `${sz * 0.033}px "Courier New", monospace`;
         ctx.fillText((face.count || 0) + ' photos', x + w / 2, y + h * 0.80);
-
       } else {
-        // ── OUTER CELL — try photo first, fall back to art fill ──
-        const cellIdx = r * 3 + c - (r * 3 + c > 4 ? 1 : 0); // skip center
-        const photoUrl = photos && photos[cellIdx];
+        const isPhotoSlot = photoSlots.includes(outerIdx);
+        const photo = photos && photos[photoIdx];
 
-        // Always draw procedural art fill first (acts as placeholder/fallback)
-        const seed = (faceIndex * 9 + r * 3 + c);
-        const variation = (seed % 3);
-
-        if (variation === 0) {
-          const horizonY = y + h * (0.4 + (seed % 20) / 100);
-          const skyGrad = ctx.createLinearGradient(x, y, x, horizonY);
-          skyGrad.addColorStop(0, face.colorBg + 'CC');
-          skyGrad.addColorStop(1, face.accentColour + '18');
-          ctx.fillStyle = skyGrad;
-          ctx.fillRect(x, y, w, horizonY - y);
-          const groundGrad = ctx.createLinearGradient(x, horizonY, x, y + h);
-          groundGrad.addColorStop(0, face.accentColour + '22');
-          groundGrad.addColorStop(1, face.colorBg + 'AA');
-          ctx.fillStyle = groundGrad;
-          ctx.fillRect(x, horizonY, w, y + h - horizonY);
-        } else if (variation === 1) {
-          const glowGrad = ctx.createRadialGradient(x + w * 0.5, y + h * 0.4, 0, x + w * 0.5, y + h * 0.4, w * 0.7);
-          glowGrad.addColorStop(0, face.accentColour + '28');
-          glowGrad.addColorStop(0.5, face.accentColour + '0A');
-          glowGrad.addColorStop(1, 'transparent');
-          ctx.fillStyle = glowGrad;
-          ctx.fillRect(x, y, w, h);
-        } else {
-          const diagGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-          diagGrad.addColorStop(0, face.accentColour + '15');
-          diagGrad.addColorStop(0.5, 'transparent');
-          diagGrad.addColorStop(1, face.accentColour + '20');
-          ctx.fillStyle = diagGrad;
-          ctx.fillRect(x, y, w, h);
-        }
-
-        // Vignette
-        const vig = ctx.createRadialGradient(x + w / 2, y + h / 2, w * 0.1, x + w / 2, y + h / 2, w * 0.75);
-        vig.addColorStop(0, 'transparent');
-        vig.addColorStop(1, 'rgba(0,0,0,0.5)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(x, y, w, h);
-
-        // Ghost text
-        if (labelIdx < ghostLabels.length) {
-          ctx.fillStyle = face.accentColour + '55';
-          ctx.font = `${sz * 0.028}px "Courier New", monospace`;
-          ctx.textAlign = 'center';
-          ctx.fillText(ghostLabels[labelIdx].toUpperCase(), x + w / 2, y + h * 0.88);
-          labelIdx++;
-        }
-
-        // Subtle cell border
-        ctx.strokeStyle = face.accentColour + '15';
-        ctx.lineWidth = 0.6;
-        ctx.strokeRect(x, y, w, h);
-
-        // Load photo over the procedural art if available
-        if (photoUrl) {
+        if (isPhotoSlot && photo) {
+          // Draw art fill first as placeholder
+          drawArtCell(ctx, x, y, w, h, face, outerIdx);
+          // Then load photo over it asynchronously
           const img = new Image();
           img.crossOrigin = 'anonymous';
           const px = x, py = y, pw = w, ph = h;
+          const capturedAccent = face.accentColour;
           img.onload = () => {
             ctx.save();
             ctx.beginPath();
-            ctx.roundRect(px, py, pw, ph, 4);
+            ctx.roundRect(px, py, pw, ph, 5);
             ctx.clip();
-            ctx.drawImage(img, px, py, pw, ph);
+            // Cover fit
+            const scale = Math.max(pw / img.width, ph / img.height);
+            const sw = img.width * scale, sh = img.height * scale;
+            ctx.drawImage(img, px - (sw - pw) / 2, py - (sh - ph) / 2, sw, sh);
+            // Subtle overlay to blend with dark theme
+            const overlay = ctx.createLinearGradient(px, py, px, py + ph);
+            overlay.addColorStop(0, 'rgba(0,0,0,0.15)');
+            overlay.addColorStop(1, 'rgba(0,0,0,0.35)');
+            ctx.fillStyle = overlay; ctx.fillRect(px, py, pw, ph);
+            // Accent tint
+            ctx.fillStyle = capturedAccent + '18';
+            ctx.fillRect(px, py, pw, ph);
             ctx.restore();
-            // Re-draw subtle border on top
-            ctx.strokeStyle = face.accentColour + '25';
-            ctx.lineWidth = 0.8;
-            ctx.strokeRect(px, py, pw, ph);
+            // Accent border
+            ctx.strokeStyle = capturedAccent + '40';
+            ctx.lineWidth = 0.8; ctx.strokeRect(px, py, pw, ph);
             texture.needsUpdate = true;
           };
-          img.onerror = () => { /* silent fallback to procedural art */ };
-          img.src = photoUrl;
+          img.onerror = () => { /* silent fallback — art fill already drawn */ };
+          img.src = photo;
+          photoIdx++;
+        } else {
+          // ART CELL
+          drawArtCell(ctx, x, y, w, h, face, outerIdx);
+          if (isPhotoSlot) photoIdx++; // skip photo slot if no photo available
         }
+        outerIdx++;
       }
     }
   }
 
-  // Outer accent frame — stronger
-  ctx.strokeStyle = face.accentColour + '88';
-  ctx.lineWidth = 3;
+  // Outer frame
+  ctx.strokeStyle = face.accentColour + '55'; ctx.lineWidth = 2;
   ctx.strokeRect(2, 2, sz - 4, sz - 4);
 
   const texture = new THREE.CanvasTexture(cv);
