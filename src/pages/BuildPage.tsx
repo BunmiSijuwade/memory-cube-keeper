@@ -33,6 +33,16 @@ const BuildPage: React.FC = () => {
   const hasPhotos = photoFiles.length > 0;
   const MAX_THUMBS = 18;
 
+  /* ── Redirect to home if not signed in ── */
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        toast.error("Please sign in first");
+        navigate("/");
+      }
+    });
+  }, [navigate]);
+
   /* ── File handling ── */
   const handleFiles = useCallback(
     (files: FileList | null) => {
