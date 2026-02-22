@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three";
-import { paintArt } from "@/lib/artEngine";
 
 /* ── Demo faces ── */
 const DEMO_FACES = [
@@ -13,17 +12,18 @@ const DEMO_FACES = [
   { name: "HAMARIKYU", emoji: "🌸", accentColour: "#FF6B9D", colorBg: "#1e0518", sub: "Feudal Garden · Tea Ceremony",   count: 25 },
 ];
 
-const PALETTE_MAP = ["urban", "nature", "night", "people", "travel", "cafe"] as const;
-
 /* ── Shared texture builder ── */
-function buildFaceTexture(face: typeof DEMO_FACES[0], index: number): THREE.CanvasTexture {
+function buildFaceTexture(face: typeof DEMO_FACES[0], faceIndex: number): THREE.CanvasTexture {
   const SZ = 512;
   const cv = document.createElement("canvas");
   cv.width = SZ; cv.height = SZ;
   const ctx = cv.getContext("2d")!;
 
-  paintArt(cv, index * 137 + 42, PALETTE_MAP[index % PALETTE_MAP.length]);
-  ctx.fillStyle = "rgba(4,3,12,0.55)";
+  // Base background
+  const baseBg = ctx.createLinearGradient(0, 0, SZ, SZ);
+  baseBg.addColorStop(0, face.colorBg);
+  baseBg.addColorStop(1, face.colorBg + "CC");
+  ctx.fillStyle = baseBg;
   ctx.fillRect(0, 0, SZ, SZ);
 
   const cellW = SZ / 3, cellH = SZ / 3;
@@ -47,14 +47,38 @@ function buildFaceTexture(face: typeof DEMO_FACES[0], index: number): THREE.Canv
         ctx.font = "9px monospace";
         ctx.fillText(face.count + " PHOTOS", x + cellW / 2, y + cellH / 2 + 26);
       } else {
-        const artG = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
-        artG.addColorStop(0, face.colorBg);
-        artG.addColorStop(1, face.accentColour + "33");
-        ctx.fillStyle = artG;
-        ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
-        ctx.strokeStyle = face.accentColour + "20";
+        // Procedural art fill
+        const px = x + 2, py = y + 2, pw = cellW - 4, ph = cellH - 4;
+
+        const bg = ctx.createLinearGradient(px, py, px + pw, py + ph);
+        bg.addColorStop(0, face.colorBg);
+        bg.addColorStop(1, face.accentColour + "22");
+        ctx.fillStyle = bg;
+        ctx.fillRect(px, py, pw, ph);
+
+        const seed = (faceIndex * 8 + row * 3 + col) * 1664525;
+        const horizonY = py + ph * (0.45 + ((seed % 100) / 100) * 0.2);
+        const layerGrad = ctx.createLinearGradient(px, horizonY, px, py + ph);
+        layerGrad.addColorStop(0, face.accentColour + "33");
+        layerGrad.addColorStop(1, face.colorBg + "CC");
+        ctx.fillStyle = layerGrad;
+        ctx.fillRect(px, horizonY, pw, py + ph - horizonY);
+
+        const diagGrad = ctx.createLinearGradient(px, py, px + pw * 0.6, py + ph * 0.6);
+        diagGrad.addColorStop(0, "rgba(255,255,255,0.04)");
+        diagGrad.addColorStop(1, "transparent");
+        ctx.fillStyle = diagGrad;
+        ctx.fillRect(px, py, pw, ph);
+
+        const vig = ctx.createRadialGradient(px + pw / 2, py + ph / 2, pw * 0.1, px + pw / 2, py + ph / 2, pw * 0.7);
+        vig.addColorStop(0, "transparent");
+        vig.addColorStop(1, "rgba(0,0,0,0.45)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(px, py, pw, ph);
+
+        ctx.strokeStyle = face.accentColour + "18";
         ctx.lineWidth = 0.8;
-        ctx.strokeRect(x + 2, y + 2, cellW - 4, cellH - 4);
+        ctx.strokeRect(px, py, pw, ph);
       }
     }
   }
@@ -62,7 +86,8 @@ function buildFaceTexture(face: typeof DEMO_FACES[0], index: number): THREE.Canv
   ctx.lineWidth = 2;
   ctx.strokeRect(2, 2, SZ - 4, SZ - 4);
 
-  return new THREE.CanvasTexture(cv);
+  const texture = new THREE.CanvasTexture(cv);
+  return texture;
 }
 
 /* ── Shared cube scene builder ── */
@@ -222,16 +247,29 @@ const BackgroundCube: React.FC = () => {
    DEMO CUBE (inline, interactive with face pills)
    ══════════════════════════════════════════════════ */
 const DemoCube: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeFace, setActiveFace] = useState(0);
-  const cubeRef = useRef<{ cubeG: THREE.Group; edgeMat: THREE.LineBasicMaterial; pl: THREE.PointLight; faceMeshes: THREE.Mesh[] } | null>(null);
+  const cubeRef = useRef<{ cubeG: THREE.Group; edgeMat: THREE.LineBasicMaterial; pl: THREE.PointLight; faceMeshes: THREE.Mesh[]; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const W = 560, H = 480;
-    const result = createCubeScene(canvas, W, H, { clearAlpha: 0 });
-    cubeRef.current = result;
+    const container = containerRef.current!;
+    const W = container.clientWidth;
+    const H = container.clientHeight;
+    const result = createCubeScene(canvas, W, H);
+    cubeRef.current = { ...result };
     const { renderer, scene, camera, cubeG, pl } = result;
+
+    // ResizeObserver to keep aspect correct
+    const ro = new ResizeObserver(() => {
+      const nW = container.clientWidth;
+      const nH = container.clientHeight;
+      renderer.setSize(nW, nH);
+      camera.aspect = nW / nH;
+      camera.updateProjectionMatrix();
+    });
+    ro.observe(container);
 
     let isDragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0;
     const onMouseDown = (e: MouseEvent) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; velX = velY = 0; };
@@ -265,6 +303,7 @@ const DemoCube: React.FC = () => {
 
     return () => {
       cancelAnimationFrame(animId);
+      ro.disconnect();
       canvas.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
       window.removeEventListener("mousemove", onMouseMove);
@@ -275,54 +314,68 @@ const DemoCube: React.FC = () => {
   const selectFace = useCallback((idx: number) => {
     setActiveFace(idx);
     if (!cubeRef.current) return;
-    const { edgeMat, pl } = cubeRef.current;
+    const { edgeMat, pl, faceMeshes } = cubeRef.current;
     const hex = parseInt(DEMO_FACES[idx].accentColour.replace("#", ""), 16);
     edgeMat.color.setHex(hex);
     pl.color.setHex(hex);
+    // Force texture update
+    faceMeshes.forEach((m) => {
+      if (m.material instanceof THREE.MeshStandardMaterial && m.material.map) {
+        m.material.map.needsUpdate = true;
+        m.material.needsUpdate = true;
+      }
+    });
   }, []);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24 }}>
-      <canvas
-        ref={canvasRef}
-        width={560}
-        height={480}
-        style={{ display: "block", borderRadius: 16, border: "1px solid var(--mc-border)", maxWidth: "100%" }}
-      />
-      {/* Face selector pills */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
-        {DEMO_FACES.map((face, i) => {
-          const isActive = activeFace === i;
-          return (
-            <button
-              key={face.name}
-              onClick={() => selectFace(i)}
-              style={{
-                fontFamily: "'Space Mono', monospace",
-                fontSize: 8,
-                letterSpacing: 1,
-                padding: "6px 14px",
-                borderRadius: 16,
-                border: `1px solid ${isActive ? face.accentColour : "var(--mc-border)"}`,
-                background: isActive ? face.accentColour + "1A" : "transparent",
-                color: isActive ? face.accentColour : "var(--mc-muted)",
-                cursor: "pointer",
-                transition: "all 150ms ease",
-              }}
-            >
-              {face.emoji} {face.name}
-            </button>
-          );
-        })}
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 40, alignItems: "start" }}>
+      <div
+        ref={containerRef}
+        style={{ height: 480, borderRadius: 16, border: "1px solid var(--mc-border)", overflow: "hidden", position: "relative" }}
+      >
+        <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
       </div>
-      {/* Active face info */}
-      <div style={{ textAlign: "center" }}>
-        <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, letterSpacing: 2, color: DEMO_FACES[activeFace].accentColour }}>
-          {DEMO_FACES[activeFace].emoji} {DEMO_FACES[activeFace].name}
-        </p>
-        <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)", marginTop: 4 }}>
-          {DEMO_FACES[activeFace].sub} · {DEMO_FACES[activeFace].count} photos
-        </p>
+      {/* Info panel */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        {/* Active face info */}
+        <div>
+          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, letterSpacing: 2, color: DEMO_FACES[activeFace].accentColour }}>
+            {DEMO_FACES[activeFace].emoji} {DEMO_FACES[activeFace].name}
+          </p>
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--mc-muted)", marginTop: 6 }}>
+            {DEMO_FACES[activeFace].sub}
+          </p>
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)", marginTop: 4 }}>
+            {DEMO_FACES[activeFace].count} photos
+          </p>
+        </div>
+        {/* Face selector pills */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {DEMO_FACES.map((face, i) => {
+            const isActive = activeFace === i;
+            return (
+              <button
+                key={face.name}
+                onClick={() => selectFace(i)}
+                style={{
+                  fontFamily: "'Space Mono', monospace",
+                  fontSize: 8,
+                  letterSpacing: 1,
+                  padding: "8px 14px",
+                  borderRadius: 10,
+                  border: `1px solid ${isActive ? face.accentColour : "var(--mc-border)"}`,
+                  background: isActive ? face.accentColour + "1A" : "transparent",
+                  color: isActive ? face.accentColour : "var(--mc-muted)",
+                  cursor: "pointer",
+                  transition: "all 150ms ease",
+                  textAlign: "left",
+                }}
+              >
+                {face.emoji} {face.name}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
