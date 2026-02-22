@@ -2,24 +2,78 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three";
 
-/* ── Demo faces ── */
-const DEMO_FACES = [
-  { name: "SHINJUKU",  emoji: "🏙️", accentColour: "#C084FC", colorBg: "#140a28", sub: "West Tokyo · Neon · Chaos",      count: 43 },
-  { name: "ASAKUSA",   emoji: "⛩️", accentColour: "#FF7A3D", colorBg: "#2a0e00", sub: "Old Tokyo · Temples · History",  count: 38 },
-  { name: "SHIBUYA",   emoji: "🚦", accentColour: "#5BA8FF", colorBg: "#051428", sub: "The Crossing · Youth · Energy",  count: 31 },
-  { name: "YANAKA",    emoji: "🐱", accentColour: "#3DFFC0", colorBg: "#0a1e14", sub: "Old Shitamachi · Cats · Quiet",  count: 24 },
-  { name: "AKIHABARA", emoji: "🎮", accentColour: "#FCD34D", colorBg: "#1a1600", sub: "Electric Town · Arcades · Anime", count: 28 },
-  { name: "HAMARIKYU", emoji: "🌸", accentColour: "#FF6B9D", colorBg: "#1e0518", sub: "Feudal Garden · Tea Ceremony",   count: 25 },
+/* ── Face type ── */
+type FaceData = { name: string; emoji: string; accentColour: string; colorBg: string; sub: string; count: number };
+
+/* ── GLOBAL FACES (hero cube) ── */
+const GLOBAL_FACES: FaceData[] = [
+  { name:'LAGOS',    emoji:'🌊', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'West Africa · Energy · Home',       count:0 },
+  { name:'LONDON',   emoji:'🌧️', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Grey Skies · Old Streets · Alive',  count:0 },
+  { name:'TOKYO',    emoji:'🏙️', accentColour:'#C084FC', colorBg:'#140a28', sub:'Neon · Chaos · Perfection',         count:0 },
+  { name:'NEW YORK', emoji:'🗽', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'Always Moving · Never Sleeping',    count:0 },
+  { name:'ACCRA',    emoji:'🌅', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Gold Coast · Sun · Rising',         count:0 },
+  { name:'PARIS',    emoji:'🥐', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Light · Stone · Something Eternal', count:0 },
+];
+
+/* ── LAGOS CLUSTERS (demo section) ── */
+const LAGOS_CLUSTERS: Record<string, FaceData[]> = {
+  neighbourhood: [
+    { name:'LEKKI',      emoji:'🌊', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Modern Lagos · Ocean · New Energy',     count:43 },
+    { name:'BALOGUN',    emoji:'🛍️', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'The Market · Colour · Beautiful Noise', count:38 },
+    { name:'VI',         emoji:'🏙️', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Victoria Island · Glass · Hustle',      count:31 },
+    { name:'LAGOS ISL',  emoji:'⛪', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Old Lagos · History · Character',       count:28 },
+    { name:'IKOYI',      emoji:'🌳', accentColour:'#C084FC', colorBg:'#140a28', sub:'Quiet Streets · Gardens · Old Money',   count:24 },
+    { name:'THE LAGOON', emoji:'🚤', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Water · Sunsets · The Crossing',        count:25 },
+  ],
+  mood: [
+    { name:'ELECTRIC',   emoji:'⚡', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'High energy · Movement · Alive',        count:31 },
+    { name:'GOLDEN',     emoji:'✨', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Warm light · Late afternoon · Glow',    count:28 },
+    { name:'PEACEFUL',   emoji:'🌿', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Still moments · Breath · Quiet joy',   count:22 },
+    { name:'CHAOTIC',    emoji:'🌀', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Loud · Beautiful · Overwhelming',      count:38 },
+    { name:'NOSTALGIC',  emoji:'🌅', accentColour:'#C084FC', colorBg:'#140a28', sub:'Soft edges · Memory · Familiar',       count:19 },
+    { name:'JOYFUL',     emoji:'🎉', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Laughter · People · Full moments',     count:35 },
+  ],
+  food: [
+    { name:'SUYA',        emoji:'🔥', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Roadside · Smoke · 11pm perfection',  count:18 },
+    { name:'PEPPER SOUP', emoji:'🍲', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Heat · Healing · Sunday ritual',      count:14 },
+    { name:'JOLLOF',      emoji:'🍚', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'The debate · The rice · The smoke',   count:22 },
+    { name:'PUFF PUFF',   emoji:'🍩', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Street food · Childhood · Golden',    count:11 },
+    { name:'FRIED FISH',  emoji:'🐟', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Lagoon fresh · Market stalls',        count:16 },
+    { name:'ZOBO',        emoji:'🥤', accentColour:'#C084FC', colorBg:'#140a28', sub:'Hibiscus · Cold · Deeply Lagos',      count:9  },
+  ],
+  timeofday: [
+    { name:'DAWN',       emoji:'🌄', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'5am Lagos · Empty roads · Promise',    count:12 },
+    { name:'MORNING',    emoji:'☀️', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'Traffic building · Heat rising',       count:28 },
+    { name:'AFTERNOON',  emoji:'🌞', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Full sun · Peak chaos · Alive',        count:35 },
+    { name:'GOLDEN HR',  emoji:'🌇', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Everything glows · Magic hour',        count:22 },
+    { name:'NIGHT',      emoji:'🌃', accentColour:'#C084FC', colorBg:'#140a28', sub:'Lekki lights · Generator hum · Live',  count:31 },
+    { name:'LATE NIGHT', emoji:'🌙', accentColour:'#5BA8FF', colorBg:'#051428', sub:'After midnight · Still moving',        count:18 },
+  ],
+  people: [
+    { name:'FAMILY',     emoji:'👨‍👩‍👧', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Sunday gatherings · Loud · Love',    count:29 },
+    { name:'FRIENDS',    emoji:'👥', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Your people · Inside jokes · Home',    count:34 },
+    { name:'STRANGERS',  emoji:'👁️', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Faces in the market · Fleeting',      count:21 },
+    { name:'ELDERS',     emoji:'👴', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'Wisdom · Stories · The before times',  count:16 },
+    { name:'CHILDREN',   emoji:'👶', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Future Lagos · Joy without context',   count:19 },
+    { name:'SOLO',       emoji:'🚶', accentColour:'#C084FC', colorBg:'#140a28', sub:'Just you · The city as mirror',        count:14 },
+  ],
+};
+
+const CLUSTER_PILLS: { key: string; label: string; emoji: string; accent: string }[] = [
+  { key: 'neighbourhood', label: 'NEIGHBOURHOOD', emoji: '📍', accent: '#C084FC' },
+  { key: 'mood',          label: 'MOOD',          emoji: '🎭', accent: '#FF6B9D' },
+  { key: 'food',          label: 'FOOD',          emoji: '🍜', accent: '#FCD34D' },
+  { key: 'timeofday',     label: 'TIME OF DAY',   emoji: '🌅', accent: '#5BA8FF' },
+  { key: 'people',        label: 'PEOPLE',        emoji: '👥', accent: '#3DFFC0' },
 ];
 
 /* ── Shared texture builder ── */
-function buildFaceTexture(face: typeof DEMO_FACES[0], faceIndex: number): THREE.CanvasTexture {
+function buildFaceTexture(face: FaceData, faceIndex: number): THREE.CanvasTexture {
   const SZ = 512;
   const cv = document.createElement("canvas");
   cv.width = SZ; cv.height = SZ;
   const ctx = cv.getContext("2d")!;
 
-  // Base background
   const baseBg = ctx.createLinearGradient(0, 0, SZ, SZ);
   baseBg.addColorStop(0, face.colorBg);
   baseBg.addColorStop(1, face.colorBg + "CC");
@@ -47,9 +101,7 @@ function buildFaceTexture(face: typeof DEMO_FACES[0], faceIndex: number): THREE.
         ctx.font = "9px monospace";
         ctx.fillText(face.count + " PHOTOS", x + cellW / 2, y + cellH / 2 + 26);
       } else {
-        // Procedural art fill
         const px = x + 2, py = y + 2, pw = cellW - 4, ph = cellH - 4;
-
         const bg = ctx.createLinearGradient(px, py, px + pw, py + ph);
         bg.addColorStop(0, face.colorBg);
         bg.addColorStop(1, face.accentColour + "22");
@@ -86,8 +138,7 @@ function buildFaceTexture(face: typeof DEMO_FACES[0], faceIndex: number): THREE.
   ctx.lineWidth = 2;
   ctx.strokeRect(2, 2, SZ - 4, SZ - 4);
 
-  const texture = new THREE.CanvasTexture(cv);
-  return texture;
+  return new THREE.CanvasTexture(cv);
 }
 
 /* ── Shared cube scene builder ── */
@@ -95,6 +146,7 @@ function createCubeScene(
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
+  faces: FaceData[],
   opts?: { clearAlpha?: number; updateStyle?: boolean }
 ) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!opts?.clearAlpha });
@@ -116,14 +168,12 @@ function createCubeScene(
   const pl = new THREE.PointLight(0xc084fc, 1.0, 20);
   scene.add(pl);
 
-  // Stars
   const starGeo = new THREE.BufferGeometry();
   const starPos = new Float32Array(2400 * 3);
   for (let i = 0; i < starPos.length; i++) starPos[i] = (Math.random() - 0.5) * 180;
   starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
   scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffb7c5, size: 0.055, transparent: true, opacity: 0.25 })));
 
-  // Cube group
   const cubeG = new THREE.Group();
   const SZ = 1.72, HL = SZ / 2;
   const faceConfigs = [
@@ -136,7 +186,7 @@ function createCubeScene(
   ];
   const faceMeshes = faceConfigs.map(({ pos, rot }, i) => {
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.1 });
-    mat.map = buildFaceTexture(DEMO_FACES[i], i);
+    mat.map = buildFaceTexture(faces[i], i);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(SZ, SZ), mat);
     m.position.set(pos[0], pos[1], pos[2]);
     m.rotation.set(rot[0], rot[1], rot[2]);
@@ -144,11 +194,9 @@ function createCubeScene(
     return m;
   });
 
-  // Edges
   const edgeMat = new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.22 });
   cubeG.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SZ, SZ, SZ)), edgeMat));
 
-  // Corner dots
   const dotGeo = new THREE.SphereGeometry(0.034, 6, 6);
   ([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] as [number,number,number][]).forEach((p) => {
     const d = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xc084fc }));
@@ -170,10 +218,9 @@ const BackgroundCube: React.FC = () => {
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const { renderer, scene, camera, cubeG, pl } = createCubeScene(canvas, window.innerWidth, window.innerHeight);
+    const { renderer, scene, camera, cubeG, pl } = createCubeScene(canvas, window.innerWidth, window.innerHeight, GLOBAL_FACES);
 
     let isDragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0;
-
     const onMouseDown = (e: MouseEvent) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; velX = velY = 0; };
     const onMouseUp = () => { isDragging = false; };
     const onMouseMove = (e: MouseEvent) => {
@@ -244,20 +291,28 @@ const BackgroundCube: React.FC = () => {
 };
 
 /* ══════════════════════════════════════════════════
-   DEMO CUBE — three-panel app layout
+   DEMO CUBE — three-panel app layout (Lagos)
    ══════════════════════════════════════════════════ */
 const DemoCube: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeFace, setActiveFace] = useState(0);
-  const cubeRef = useRef<{ cubeG: THREE.Group; edgeMat: THREE.LineBasicMaterial; pl: THREE.PointLight; faceMeshes: THREE.Mesh[]; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; scene: THREE.Scene } | null>(null);
+  const [activeCluster, setActiveCluster] = useState('neighbourhood');
+  const [cubeOpacity, setCubeOpacity] = useState(1);
+  const cubeRef = useRef<{
+    cubeG: THREE.Group; edgeMat: THREE.LineBasicMaterial;
+    pl: THREE.PointLight; faceMeshes: THREE.Mesh[];
+    renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; scene: THREE.Scene;
+  } | null>(null);
+
+  const currentFaces = LAGOS_CLUSTERS[activeCluster];
 
   useEffect(() => {
     const canvas = canvasRef.current!;
     const container = containerRef.current!;
     const W = container.clientWidth;
     const H = container.clientHeight;
-    const result = createCubeScene(canvas, W, H);
+    const result = createCubeScene(canvas, W, H, LAGOS_CLUSTERS[activeCluster]);
     cubeRef.current = { ...result };
     const { renderer, scene, camera, cubeG, pl } = result;
 
@@ -308,13 +363,15 @@ const DemoCube: React.FC = () => {
       window.removeEventListener("mousemove", onMouseMove);
       renderer.dispose();
     };
-  }, []);
+  // Re-create cube when cluster changes
+  }, [activeCluster]);
 
   const selectFace = useCallback((idx: number) => {
     setActiveFace(idx);
     if (!cubeRef.current) return;
+    const faces = LAGOS_CLUSTERS[activeCluster];
     const { edgeMat, pl, faceMeshes } = cubeRef.current;
-    const hex = parseInt(DEMO_FACES[idx].accentColour.replace("#", ""), 16);
+    const hex = parseInt(faces[idx].accentColour.replace("#", ""), 16);
     edgeMat.color.setHex(hex);
     pl.color.setHex(hex);
     faceMeshes.forEach((m) => {
@@ -323,238 +380,285 @@ const DemoCube: React.FC = () => {
         m.material.needsUpdate = true;
       }
     });
-  }, []);
+  }, [activeCluster]);
 
-  const face = DEMO_FACES[activeFace];
+  const switchCluster = useCallback((key: string) => {
+    if (key === activeCluster) return;
+    setCubeOpacity(0);
+    setTimeout(() => {
+      setActiveCluster(key);
+      setActiveFace(0);
+      setCubeOpacity(1);
+    }, 150);
+  }, [activeCluster]);
+
+  const face = currentFaces[activeFace];
+  const maxCount = Math.max(...currentFaces.map(f => f.count), 1);
 
   return (
-    <div style={{ display: "flex", maxWidth: 1100, margin: "0 auto", height: 520, borderRadius: 12, overflow: "hidden", border: "1px solid var(--mc-border)" }}>
-      {/* ── LEFT PANEL — face list ── */}
+    <>
+      {/* ── Cluster switcher pills ── */}
+      <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32, flexWrap: "wrap" }}>
+        {CLUSTER_PILLS.map((p) => {
+          const isActive = activeCluster === p.key;
+          return (
+            <button
+              key={p.key}
+              onClick={() => switchCluster(p.key)}
+              style={{
+                fontFamily: "'Space Mono', monospace",
+                fontSize: 8,
+                letterSpacing: 1,
+                padding: "6px 16px",
+                borderRadius: 20,
+                cursor: "pointer",
+                transition: "all 150ms ease",
+                background: isActive ? p.accent + "26" : "transparent",
+                border: isActive ? `1px solid ${p.accent}73` : "1px solid var(--mc-border)",
+                color: isActive ? p.accent : "var(--mc-muted)",
+              }}
+            >
+              {p.emoji} {p.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Three-panel layout ── */}
       <div style={{
-        width: 220,
-        background: "var(--mc-panel)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        borderRight: "1px solid var(--mc-border)",
-        padding: "16px 0",
         display: "flex",
-        flexDirection: "column",
-        flexShrink: 0,
+        maxWidth: 1100,
+        margin: "0 auto",
+        height: 520,
+        borderRadius: 12,
         overflow: "hidden",
+        border: "1px solid var(--mc-border)",
+        transition: "opacity 150ms ease",
+        opacity: cubeOpacity,
       }}>
-        <p style={{
-          fontFamily: "'Space Mono', monospace",
-          fontSize: 7,
-          letterSpacing: 3,
-          color: "var(--mc-muted)",
-          padding: "0 12px 12px",
-          textTransform: "uppercase",
-        }}>
-          TOKYO 2022 · 6 FACES
-        </p>
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, overflow: "auto" }}>
-          {DEMO_FACES.map((f, i) => {
-            const isActive = activeFace === i;
-            return (
-              <button
-                key={f.name}
-                onClick={() => selectFace(i)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  padding: "10px 12px",
-                  border: "none",
-                  background: isActive ? "rgba(192,132,252,0.08)" : "transparent",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  transition: "background 150ms ease",
-                  borderLeft: isActive ? `2px solid ${f.accentColour}` : "2px solid transparent",
-                }}
-              >
-                {/* Emoji thumbnail */}
-                <span style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 8,
-                  background: f.colorBg,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 16,
-                  flexShrink: 0,
-                  border: `1px solid ${f.accentColour}22`,
-                }}>
-                  {f.emoji}
-                </span>
-                <div style={{ minWidth: 0 }}>
-                  <p style={{
-                    fontFamily: "'Space Mono', monospace",
-                    fontSize: 8.5,
-                    fontWeight: 700,
-                    color: isActive ? f.accentColour : "var(--mc-text)",
-                    letterSpacing: 1,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}>
-                    {f.name}
-                  </p>
-                  <p style={{
-                    fontFamily: "'Space Mono', monospace",
-                    fontSize: 7,
-                    color: "var(--mc-muted)",
-                    marginTop: 2,
-                  }}>
-                    {f.count} photos
-                  </p>
-                  {/* Thin accent progress bar */}
-                  <div style={{
-                    height: 2,
-                    borderRadius: 1,
-                    background: "var(--mc-border)",
-                    marginTop: 4,
-                    overflow: "hidden",
-                  }}>
-                    <div style={{
-                      height: "100%",
-                      width: `${Math.round((f.count / 43) * 100)}%`,
-                      background: f.accentColour,
-                      borderRadius: 1,
-                      transition: "width 300ms ease",
-                    }} />
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── CENTRE — cube canvas ── */}
-      <div
-        ref={containerRef}
-        style={{
-          flex: 1,
-          height: 520,
-          position: "relative",
-          background: "#04030C",
-          minWidth: 0,
-        }}
-      >
-        <canvas ref={canvasRef} style={{ display: "block" }} />
-        {/* HUD pills */}
+        {/* ── LEFT PANEL — face list ── */}
         <div style={{
-          position: "absolute",
-          bottom: 16,
-          left: "50%",
-          transform: "translateX(-50%)",
+          width: 220,
+          background: "var(--mc-panel)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          borderRight: "1px solid var(--mc-border)",
+          padding: "16px 0",
           display: "flex",
-          gap: 8,
-          zIndex: 2,
+          flexDirection: "column",
+          flexShrink: 0,
+          overflow: "hidden",
         }}>
-          {["DRAG rotate", "CLICK select", "DBL drill in"].map((t) => (
-            <span key={t} style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 7,
-              letterSpacing: 1,
-              color: "var(--mc-muted)",
-              background: "rgba(4,3,12,0.7)",
-              backdropFilter: "blur(8px)",
-              padding: "4px 10px",
-              borderRadius: 20,
-              border: "1px solid var(--mc-border)",
-            }}>
-              {t}
-            </span>
-          ))}
+          <p style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: 7,
+            letterSpacing: 3,
+            color: "var(--mc-muted)",
+            padding: "0 12px 12px",
+            textTransform: "uppercase",
+          }}>
+            LAGOS · {currentFaces.length} FACES
+          </p>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, overflow: "auto" }}>
+            {currentFaces.map((f, i) => {
+              const isActive = activeFace === i;
+              return (
+                <button
+                  key={f.name}
+                  onClick={() => selectFace(i)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    padding: "10px 12px",
+                    border: "none",
+                    background: isActive ? "rgba(192,132,252,0.08)" : "transparent",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    transition: "background 150ms ease",
+                    borderLeft: isActive ? `2px solid ${f.accentColour}` : "2px solid transparent",
+                  }}
+                >
+                  <span style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    background: f.colorBg,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 16,
+                    flexShrink: 0,
+                    border: `1px solid ${f.accentColour}22`,
+                  }}>
+                    {f.emoji}
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{
+                      fontFamily: "'Space Mono', monospace",
+                      fontSize: 8.5,
+                      fontWeight: 700,
+                      color: isActive ? f.accentColour : "var(--mc-text)",
+                      letterSpacing: 1,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}>
+                      {f.name}
+                    </p>
+                    <p style={{
+                      fontFamily: "'Space Mono', monospace",
+                      fontSize: 7,
+                      color: "var(--mc-muted)",
+                      marginTop: 2,
+                    }}>
+                      {f.count} photos
+                    </p>
+                    <div style={{
+                      height: 2,
+                      borderRadius: 1,
+                      background: "var(--mc-border)",
+                      marginTop: 4,
+                      overflow: "hidden",
+                    }}>
+                      <div style={{
+                        height: "100%",
+                        width: `${Math.round((f.count / maxCount) * 100)}%`,
+                        background: f.accentColour,
+                        borderRadius: 1,
+                        transition: "width 300ms ease",
+                      }} />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      {/* ── RIGHT PANEL — active face detail ── */}
-      <div style={{
-        width: 220,
-        background: "var(--mc-panel)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        borderLeft: "1px solid var(--mc-border)",
-        padding: 16,
-        display: "flex",
-        flexDirection: "column",
-        flexShrink: 0,
-      }}>
-        <p style={{
-          fontFamily: "'Space Mono', monospace",
-          fontSize: 7,
-          letterSpacing: 3,
-          color: "var(--mc-muted)",
-          textTransform: "uppercase",
-          marginBottom: 12,
-        }}>
-          ACTIVE FACE
-        </p>
-        <p style={{
-          fontFamily: "'Bebas Neue', sans-serif",
-          fontSize: 28,
-          letterSpacing: 2,
-          color: face.accentColour,
-          marginBottom: 4,
-        }}>
-          {face.emoji} {face.name}
-        </p>
-        <p style={{
-          fontFamily: "'Space Mono', monospace",
-          fontSize: 9,
-          color: "var(--mc-muted)",
-          lineHeight: 1.6,
-          marginBottom: 20,
-        }}>
-          {face.sub}
-        </p>
+        {/* ── CENTRE — cube canvas ── */}
+        <div
+          ref={containerRef}
+          style={{
+            flex: 1,
+            height: 520,
+            position: "relative",
+            background: "#04030C",
+            minWidth: 0,
+          }}
+        >
+          <canvas ref={canvasRef} style={{ display: "block" }} />
+          <div style={{
+            position: "absolute",
+            bottom: 16,
+            left: "50%",
+            transform: "translateX(-50%)",
+            display: "flex",
+            gap: 8,
+            zIndex: 2,
+          }}>
+            {["DRAG rotate", "CLICK select", "DBL drill in"].map((t) => (
+              <span key={t} style={{
+                fontFamily: "'Space Mono', monospace",
+                fontSize: 7,
+                letterSpacing: 1,
+                color: "var(--mc-muted)",
+                background: "rgba(4,3,12,0.7)",
+                backdropFilter: "blur(8px)",
+                padding: "4px 10px",
+                borderRadius: 20,
+                border: "1px solid var(--mc-border)",
+              }}>
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
 
-        {/* 3×3 grid of art cells */}
+        {/* ── RIGHT PANEL — active face detail ── */}
         <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: 4,
-          marginBottom: 20,
+          width: 220,
+          background: "var(--mc-panel)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          borderLeft: "1px solid var(--mc-border)",
+          padding: 16,
+          display: "flex",
+          flexDirection: "column",
+          flexShrink: 0,
         }}>
-          {Array.from({ length: 9 }).map((_, ci) => (
-            <DemoArtCell key={ci} face={face} faceIndex={activeFace} cellIndex={ci} />
-          ))}
-        </div>
+          <p style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: 7,
+            letterSpacing: 3,
+            color: "var(--mc-muted)",
+            textTransform: "uppercase",
+            marginBottom: 12,
+          }}>
+            ACTIVE FACE
+          </p>
+          <p style={{
+            fontFamily: "'Bebas Neue', sans-serif",
+            fontSize: 28,
+            letterSpacing: 2,
+            color: face.accentColour,
+            marginBottom: 4,
+          }}>
+            {face.emoji} {face.name}
+          </p>
+          <p style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: 9,
+            color: "var(--mc-muted)",
+            lineHeight: 1.6,
+            marginBottom: 20,
+          }}>
+            {face.sub}
+          </p>
 
-        <div style={{ marginTop: "auto" }}>
-          <Link
-            to="/build"
-            style={{
-              display: "block",
-              width: "100%",
-              textAlign: "center",
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 9,
-              fontWeight: 700,
-              letterSpacing: 2,
-              textTransform: "uppercase",
-              background: "var(--mc-accent)",
-              color: "#07060F",
-              padding: "12px 0",
-              borderRadius: 20,
-              border: "none",
-              textDecoration: "none",
-              cursor: "pointer",
-            }}
-          >
-            BUILD YOUR CUBE →
-          </Link>
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: 4,
+            marginBottom: 20,
+          }}>
+            {Array.from({ length: 9 }).map((_, ci) => (
+              <DemoArtCell key={`${activeCluster}-${activeFace}-${ci}`} face={face} faceIndex={activeFace} cellIndex={ci} />
+            ))}
+          </div>
+
+          <div style={{ marginTop: "auto" }}>
+            <Link
+              to="/build"
+              style={{
+                display: "block",
+                width: "100%",
+                textAlign: "center",
+                fontFamily: "'Space Mono', monospace",
+                fontSize: 9,
+                fontWeight: 700,
+                letterSpacing: 2,
+                textTransform: "uppercase",
+                background: "var(--mc-accent)",
+                color: "#07060F",
+                padding: "12px 0",
+                borderRadius: 20,
+                border: "none",
+                textDecoration: "none",
+                cursor: "pointer",
+              }}
+            >
+              BUILD YOUR CUBE →
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
 /* ── Art cell for the right-panel 3×3 grid ── */
-const DemoArtCell: React.FC<{ face: typeof DEMO_FACES[0]; faceIndex: number; cellIndex: number }> = ({ face, faceIndex, cellIndex }) => {
+const DemoArtCell: React.FC<{ face: FaceData; faceIndex: number; cellIndex: number }> = ({ face, faceIndex, cellIndex }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current!;
@@ -606,6 +710,7 @@ const DemoArtCell: React.FC<{ face: typeof DEMO_FACES[0]; faceIndex: number; cel
     />
   );
 };
+
 /* ══════════════════════════════════════════════════
    HOW IT WORKS STEPS
    ══════════════════════════════════════════════════ */
@@ -622,7 +727,6 @@ const STEPS = [
 const Index: React.FC = () => {
   return (
     <div style={{ background: "var(--mc-bg)", minHeight: "100vh" }}>
-      {/* ── Background Three.js cube ── */}
       <BackgroundCube />
 
       {/* ── TOPNAV ── */}
@@ -644,85 +748,28 @@ const Index: React.FC = () => {
       >
         <span className="font-logo" style={{ fontSize: 17 }}>MemoryCube</span>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          <a
-            href="#how-it-works"
-            style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 8,
-              letterSpacing: 2,
-              color: "var(--mc-muted)",
-              textDecoration: "none",
-              cursor: "pointer",
-              transition: "color 150ms ease",
-            }}
+          <a href="#how-it-works" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 2, color: "var(--mc-muted)", textDecoration: "none", cursor: "pointer", transition: "color 150ms ease" }}
             onMouseEnter={(e) => { e.currentTarget.style.color = "var(--mc-text)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--mc-muted)"; }}
-          >
+            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--mc-muted)"; }}>
             HOW IT WORKS
           </a>
-          <a
-            href="#demo"
-            style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 8,
-              letterSpacing: 2,
-              color: "var(--mc-muted)",
-              textDecoration: "none",
-              cursor: "pointer",
-              transition: "color 150ms ease",
-            }}
+          <a href="#demo" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 2, color: "var(--mc-muted)", textDecoration: "none", cursor: "pointer", transition: "color 150ms ease" }}
             onMouseEnter={(e) => { e.currentTarget.style.color = "var(--mc-text)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--mc-muted)"; }}
-          >
+            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--mc-muted)"; }}>
             TRY DEMO
           </a>
-          <Link
-            to="/build"
-            style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 9,
-              letterSpacing: 2,
-              fontWeight: 700,
-              textTransform: "uppercase",
-              background: "var(--mc-accent)",
-              color: "#07060F",
-              padding: "8px 20px",
-              borderRadius: 20,
-              border: "none",
-              textDecoration: "none",
-              cursor: "pointer",
-            }}
-          >
+          <Link to="/build" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "var(--mc-accent)", color: "#07060F", padding: "8px 20px", borderRadius: 20, border: "none", textDecoration: "none", cursor: "pointer" }}>
             TRY FREE
           </Link>
         </div>
       </header>
 
       {/* ── HERO SECTION ── */}
-      <section
-        style={{
-          position: "relative",
-          zIndex: 10,
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          padding: "0 7vw",
-          pointerEvents: "none",
-        }}
-      >
+      <section style={{ position: "relative", zIndex: 10, minHeight: "100vh", display: "flex", alignItems: "center", padding: "0 7vw", pointerEvents: "none" }}>
         <div style={{ maxWidth: 620, pointerEvents: "auto" }}>
-          {/* Eyebrow */}
-          <p style={{
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 9,
-            letterSpacing: 5,
-            color: "var(--mc-accent)",
-            marginBottom: 20,
-          }}>
-            YOUR MEMORIES ARE NOT FLAT
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 5, color: "var(--mc-accent)", marginBottom: 20 }}>
+            MEMORIES WORTH EXPLORING
           </p>
-
-          {/* Headline */}
           <h1 style={{
             fontFamily: "'Bebas Neue', sans-serif",
             fontSize: 88,
@@ -736,57 +783,14 @@ const Index: React.FC = () => {
           }}>
             EXPLORE YOUR<br />LIFE IN 3D
           </h1>
-
-          {/* Subtext */}
-          <p style={{
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 10,
-            lineHeight: 2,
-            color: "var(--mc-muted)",
-            maxWidth: 440,
-            marginBottom: 36,
-          }}>
-            Photo albums are over. MemoryCube turns your memories into navigable 3D worlds.
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, lineHeight: 2, color: "var(--mc-muted)", maxWidth: 440, marginBottom: 36 }}>
+            Not just travel. Every place you've lived, eaten, loved, or been — organised into a world you can navigate.
           </p>
-
-          {/* Buttons */}
           <div style={{ display: "flex", gap: 14 }}>
-            <Link
-              to="/build"
-              style={{
-                fontFamily: "'Space Mono', monospace",
-                fontSize: 9,
-                letterSpacing: 2,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                background: "var(--mc-accent)",
-                color: "#07060F",
-                padding: "12px 24px",
-                borderRadius: 24,
-                border: "none",
-                textDecoration: "none",
-                cursor: "pointer",
-              }}
-            >
+            <Link to="/build" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "var(--mc-accent)", color: "#07060F", padding: "12px 24px", borderRadius: 24, border: "none", textDecoration: "none", cursor: "pointer" }}>
               CONNECT GOOGLE PHOTOS
             </Link>
-            <Link
-              to="/build"
-              style={{
-                fontFamily: "'Space Mono', monospace",
-                fontSize: 9,
-                letterSpacing: 2,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                background: "transparent",
-                color: "var(--mc-accent)",
-                padding: "12px 24px",
-                borderRadius: 24,
-                border: "1px solid rgba(192,132,252,0.4)",
-                textDecoration: "none",
-                cursor: "pointer",
-              }}
-            >
+            <Link to="/build" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "transparent", color: "var(--mc-accent)", padding: "12px 24px", borderRadius: 24, border: "1px solid rgba(192,132,252,0.4)", textDecoration: "none", cursor: "pointer" }}>
               UPLOAD PHOTOS
             </Link>
           </div>
@@ -794,68 +798,26 @@ const Index: React.FC = () => {
       </section>
 
       {/* ── HOW IT WORKS ── */}
-      <section
-        id="how-it-works"
-        style={{
-          position: "relative",
-          zIndex: 10,
-          padding: "120px 7vw",
-          background: "#04030C",
-        }}
-      >
-        <p style={{
-          fontFamily: "'Space Mono', monospace",
-          fontSize: 8,
-          letterSpacing: 4,
-          color: "var(--mc-accent)",
-          marginBottom: 12,
-        }}>
+      <section id="how-it-works" style={{ position: "relative", zIndex: 10, padding: "120px 7vw", background: "#04030C" }}>
+        <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 4, color: "var(--mc-accent)", marginBottom: 12 }}>
           HOW IT WORKS
         </p>
-        <h2 style={{
-          fontFamily: "'Bebas Neue', sans-serif",
-          fontSize: 48,
-          letterSpacing: 2,
-          color: "var(--mc-text)",
-          marginBottom: 60,
-        }}>
+        <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 48, letterSpacing: 2, color: "var(--mc-text)", marginBottom: 60 }}>
           FROM FLAT TO INFINITE
         </h2>
-
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 24 }}>
           {STEPS.map((step) => (
-            <div
-              key={step.num}
-              className="mc-card"
-              style={{ padding: 28 }}
-            >
+            <div key={step.num} className="mc-card" style={{ padding: 28 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-                <span style={{
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: 9,
-                  fontWeight: 700,
-                  color: "var(--mc-accent)",
-                  letterSpacing: 2,
-                }}>
+                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, fontWeight: 700, color: "var(--mc-accent)", letterSpacing: 2 }}>
                   {step.num}
                 </span>
                 <span style={{ fontSize: 20 }}>{step.emoji}</span>
               </div>
-              <h3 style={{
-                fontFamily: "'Bebas Neue', sans-serif",
-                fontSize: 24,
-                letterSpacing: 2,
-                color: "var(--mc-text)",
-                marginBottom: 10,
-              }}>
+              <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, letterSpacing: 2, color: "var(--mc-text)", marginBottom: 10 }}>
                 {step.title}
               </h3>
-              <p style={{
-                fontFamily: "'Space Mono', monospace",
-                fontSize: 9,
-                lineHeight: 1.8,
-                color: "var(--mc-muted)",
-              }}>
+              <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, lineHeight: 1.8, color: "var(--mc-muted)" }}>
                 {step.desc}
               </p>
             </div>
@@ -863,30 +825,13 @@ const Index: React.FC = () => {
         </div>
       </section>
 
-      {/* ── LIVE DEMO — three-panel app layout ── */}
-      <section
-        id="demo"
-        style={{
-          position: "relative",
-          zIndex: 10,
-          padding: "80px 0",
-          background: "#07050F",
-          borderTop: "1px solid var(--mc-border)",
-          borderBottom: "1px solid var(--mc-border)",
-        }}
-      >
-        {/* Header */}
+      {/* ── LIVE DEMO — Lagos ── */}
+      <section id="demo" style={{ position: "relative", zIndex: 10, padding: "80px 0", background: "#07050F", borderTop: "1px solid var(--mc-border)", borderBottom: "1px solid var(--mc-border)" }}>
         <div style={{ textAlign: "center", marginBottom: 48, padding: "0 7vw" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginBottom: 16 }}>
             <span style={{ flex: "0 0 40px", height: 1, background: "var(--mc-accent)", opacity: 0.3 }} />
-            <p style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 8,
-              letterSpacing: 5,
-              color: "var(--mc-accent)",
-              textTransform: "uppercase",
-            }}>
-              LIVE DEMO
+            <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 5, color: "var(--mc-accent)", textTransform: "uppercase" }}>
+              LIVE DEMO · LAGOS, NIGERIA
             </p>
             <span style={{ flex: "0 0 40px", height: 1, background: "var(--mc-accent)", opacity: 0.3 }} />
           </div>
@@ -900,14 +845,10 @@ const Index: React.FC = () => {
             backgroundClip: "text",
             marginBottom: 12,
           }}>
-            THIS IS WHAT YOUR PHOTOS BECOME
+            ONE CITY. SIX LENSES.
           </h2>
-          <p style={{
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 10,
-            color: "var(--mc-muted)",
-          }}>
-            Drag the cube · Click a face · Double-click to explore
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "var(--mc-muted)" }}>
+            Switch the lens — same memories, completely different cube.
           </p>
         </div>
 
@@ -917,48 +858,16 @@ const Index: React.FC = () => {
       </section>
 
       {/* ── PULL QUOTE ── */}
-      <section
-        style={{
-          position: "relative",
-          zIndex: 10,
-          padding: "100px 7vw",
-          textAlign: "center",
-          background: "#04030C",
-        }}
-      >
-        <blockquote style={{
-          fontFamily: "'Playfair Display', serif",
-          fontStyle: "italic",
-          fontSize: 28,
-          lineHeight: 1.6,
-          color: "var(--mc-accent)",
-          maxWidth: 640,
-          margin: "0 auto",
-        }}>
+      <section style={{ position: "relative", zIndex: 10, padding: "100px 7vw", textAlign: "center", background: "#04030C" }}>
+        <blockquote style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: 28, lineHeight: 1.6, color: "var(--mc-accent)", maxWidth: 640, margin: "0 auto" }}>
           "The world is not flat — and neither should your memories be."
         </blockquote>
       </section>
 
       {/* ── FOOTER ── */}
-      <footer
-        style={{
-          position: "relative",
-          zIndex: 10,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "24px 7vw",
-          borderTop: "1px solid var(--mc-border)",
-          background: "#04030C",
-        }}
-      >
+      <footer style={{ position: "relative", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 7vw", borderTop: "1px solid var(--mc-border)", background: "#04030C" }}>
         <span className="font-logo" style={{ fontSize: 14 }}>MemoryCube</span>
-        <span style={{
-          fontFamily: "'Space Mono', monospace",
-          fontSize: 7,
-          letterSpacing: 2,
-          color: "var(--mc-muted)",
-        }}>
+        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 2, color: "var(--mc-muted)" }}>
           BUILT FOR VIBE CODING GAMES 2026
         </span>
       </footer>
