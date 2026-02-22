@@ -1325,7 +1325,7 @@ const Index: React.FC = () => {
             ONE CITY. SIX LENSES.
           </h2>
           <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: "rgba(226,216,245,0.55)", lineHeight: 2, maxWidth: 560, margin: "0 auto", textAlign: "center" }}>
-            Lagos seen through six different frames — neighbourhood, mood, food, time of day, and people. Switch the lens and the cube completely reorganises.
+            Lagos seen through six different frames — neighbourhood, mood, food, time of day, people, and moments. Switch the lens and the cube completely reorganises.
           </p>
         </div>
 
