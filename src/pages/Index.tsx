@@ -489,14 +489,22 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
       group = result.cubeG; pl = result.pl;
     }
 
-    // Mobile adjustments: fit cube in 340px container
+    // Mobile adjustments: bigger cube, brighter lights, fit 340px container
     if (isMobile) {
-      camera.position.z = 4.5;
-      group.scale.setScalar(0.95);
-      canvas.style.pointerEvents = 'none';
-      renderer.setSize(canvas.clientWidth, 340);
+      camera.position.set(0, 0, 3.5);
+      camera.fov = 60;
       camera.aspect = canvas.clientWidth / 340;
       camera.updateProjectionMatrix();
+      group.scale.setScalar(1.1);
+      group.position.set(0, 0, 0);
+      canvas.style.pointerEvents = 'none';
+      renderer.setSize(window.innerWidth, 340);
+
+      // Boost lighting on mobile so cube faces are visible
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.AmbientLight) obj.intensity = 1.8;
+        if (obj instanceof THREE.DirectionalLight) obj.intensity = 2.0;
+      });
     }
 
     let isDragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0;
