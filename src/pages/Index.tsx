@@ -420,7 +420,7 @@ const DemoCube: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeFace, setActiveFace] = useState(0);
-  const [activeCluster, setActiveCluster] = useState('neighbourhood');
+  const [activeCluster, setActiveCluster] = useState('mood');
   const [cubeOpacity, setCubeOpacity] = useState(1);
   const cubeRef = useRef<{
     cubeG: THREE.Group; edgeMat: THREE.LineBasicMaterial;
@@ -435,7 +435,7 @@ const DemoCube: React.FC = () => {
     const container = containerRef.current!;
     const W = container.clientWidth;
     const H = container.clientHeight;
-    const result = createCubeScene(canvas, W, H, LAGOS_CLUSTERS[activeCluster]);
+    const result = createCubeScene(canvas, W, H, LAGOS_CLUSTERS[activeCluster] || LAGOS_CLUSTERS.mood);
     cubeRef.current = { ...result };
     const { renderer, scene, camera, cubeG, pl } = result;
 
@@ -521,7 +521,7 @@ const DemoCube: React.FC = () => {
   return (
     <>
       {/* ── Cluster switcher pills ── */}
-      <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "#C084FC", marginBottom: 12, display: "block", textAlign: "center" }}>CHOOSE A LENS →</p>
+      <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 3, color: "#C084FC", marginBottom: 12, display: "block", textAlign: "center" }}>CHOOSE A LENS →</p>
       <div className="cluster-switcher" style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32, flexWrap: "wrap" }}>
         {CLUSTER_PILLS.map((p) => {
           const isActive = activeCluster === p.key;
@@ -531,7 +531,7 @@ const DemoCube: React.FC = () => {
               onClick={() => switchCluster(p.key)}
               style={{
                 fontFamily: "'Space Mono', monospace",
-                fontSize: 8,
+                fontSize: 9,
                 letterSpacing: 1,
                 padding: "6px 16px",
                 borderRadius: 20,
@@ -549,7 +549,7 @@ const DemoCube: React.FC = () => {
       </div>
 
       {/* ── Three-panel layout ── */}
-      <div className="demo-layout" style={{
+      <div className="demo-layout demo-app" style={{
         display: "flex",
         maxWidth: 1100,
         margin: "0 auto",
@@ -575,9 +575,9 @@ const DemoCube: React.FC = () => {
         }}>
           <p style={{
             fontFamily: "'Space Mono', monospace",
-            fontSize: 7,
+            fontSize: 9,
             letterSpacing: 3,
-            color: "var(--mc-muted)",
+            color: "rgba(226,216,245,0.45)",
             padding: "0 12px 12px",
             textTransform: "uppercase",
           }}>
@@ -620,7 +620,7 @@ const DemoCube: React.FC = () => {
                   <div style={{ minWidth: 0 }}>
                     <p style={{
                       fontFamily: "'Space Mono', monospace",
-                      fontSize: 8.5,
+                      fontSize: 10,
                       fontWeight: 700,
                       color: isActive ? f.accentColour : "var(--mc-text)",
                       letterSpacing: 1,
@@ -632,8 +632,8 @@ const DemoCube: React.FC = () => {
                     </p>
                     <p style={{
                       fontFamily: "'Space Mono', monospace",
-                      fontSize: 7,
-                      color: "var(--mc-muted)",
+                      fontSize: 9,
+                      color: "rgba(226,216,245,0.4)",
                       marginTop: 2,
                     }}>
                       {f.count} photos
@@ -685,12 +685,12 @@ const DemoCube: React.FC = () => {
             {["DRAG rotate", "CLICK select", "DBL drill in"].map((t) => (
               <span key={t} className="hud-pill" style={{
                 fontFamily: "'Space Mono', monospace",
-                fontSize: 7,
+                fontSize: 11,
                 letterSpacing: 1,
-                color: "var(--mc-muted)",
+                color: "rgba(226,216,245,0.7)",
                 background: "rgba(4,3,12,0.7)",
                 backdropFilter: "blur(8px)",
-                padding: "4px 10px",
+                padding: "6px 14px",
                 borderRadius: 20,
                 border: "1px solid var(--mc-border)",
               }}>
@@ -701,7 +701,7 @@ const DemoCube: React.FC = () => {
         </div>
 
         {/* ── RIGHT PANEL — active face detail ── */}
-        <div className="demo-right-panel" style={{
+        <div className="demo-right-panel demo-right" style={{
           width: 220,
           background: "var(--mc-panel)",
           backdropFilter: "blur(20px)",
@@ -711,12 +711,15 @@ const DemoCube: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           flexShrink: 0,
+          minWidth: 0,
+          overflowY: "auto",
+          overflowX: "hidden",
         }}>
           <p style={{
             fontFamily: "'Space Mono', monospace",
-            fontSize: 7,
+            fontSize: 9,
             letterSpacing: 3,
-            color: "var(--mc-muted)",
+            color: "rgba(226,216,245,0.45)",
             textTransform: "uppercase",
             marginBottom: 12,
           }}>
@@ -745,12 +748,54 @@ const DemoCube: React.FC = () => {
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",
             gap: 4,
-            marginBottom: 20,
+            marginBottom: 16,
           }}>
-            {Array.from({ length: 9 }).map((_, ci) => (
-              <DemoArtCell key={`${activeCluster}-${activeFace}-${ci}`} face={face} faceIndex={activeFace} cellIndex={ci} />
-            ))}
+            {Array.from({ length: 9 }, (_, i) => {
+              const variations = [
+                `linear-gradient(135deg, ${face.colorBg}, ${face.accentColour}28)`,
+                `linear-gradient(45deg, ${face.colorBg}, ${face.accentColour}18)`,
+                `radial-gradient(circle at 30% 40%, ${face.accentColour}30, ${face.colorBg})`,
+                `linear-gradient(180deg, ${face.colorBg}, ${face.accentColour}22)`,
+                `radial-gradient(circle at 70% 60%, ${face.accentColour}25, ${face.colorBg}CC)`,
+                `linear-gradient(225deg, ${face.colorBg}EE, ${face.accentColour}20)`,
+                `radial-gradient(circle at 50% 20%, ${face.accentColour}20, ${face.colorBg})`,
+                `linear-gradient(315deg, ${face.colorBg}, ${face.accentColour}15)`,
+                `radial-gradient(circle at 20% 80%, ${face.accentColour}28, ${face.colorBg}DD)`,
+              ];
+              return (
+                <div key={i} style={{
+                  aspectRatio: "1",
+                  borderRadius: 6,
+                  background: variations[i % variations.length],
+                  border: `1px solid ${face.accentColour}18`,
+                }} />
+              );
+            })}
           </div>
+
+          {/* AI Story callout */}
+          <div style={{ height: 1, background: "var(--mc-border)", margin: "12px 0" }} />
+          <div style={{ fontSize: 9, letterSpacing: 3, color: "var(--mc-accent)", textTransform: "uppercase", marginBottom: 8 }}>
+            ✦ AI MEMORY STORIES
+          </div>
+          <p style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: 11, color: "rgba(226,216,245,0.65)", lineHeight: 1.85, marginBottom: 10 }}>
+            Every cluster has a story. MemoryCube writes the narrative of your <span style={{ color: face.accentColour }}>{face.name}</span> moments — the version only your photos know.
+          </p>
+          <button style={{
+            width: "100%",
+            padding: 9,
+            background: "rgba(192,132,252,0.07)",
+            border: "1px solid rgba(192,132,252,0.2)",
+            color: "var(--mc-accent)",
+            borderRadius: 8,
+            fontFamily: "'Space Mono', monospace",
+            fontSize: 9,
+            letterSpacing: 1.5,
+            cursor: "pointer",
+            textTransform: "uppercase",
+          }}>
+            BUILD YOUR CUBE TO UNLOCK →
+          </button>
 
           <div style={{ marginTop: "auto" }}>
             <Link
