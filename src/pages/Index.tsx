@@ -95,11 +95,11 @@ function createCubeScene(
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
-  opts?: { clearAlpha?: number }
+  opts?: { clearAlpha?: number; updateStyle?: boolean }
 ) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!opts?.clearAlpha });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(width, height);
+  renderer.setSize(width, height, opts?.updateStyle !== false);
   renderer.setClearColor(0x04030c, opts?.clearAlpha ?? 1);
 
   const scene = new THREE.Scene();
@@ -331,9 +331,9 @@ const DemoCube: React.FC = () => {
     <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 40, alignItems: "start" }}>
       <div
         ref={containerRef}
-        style={{ height: 480, borderRadius: 16, border: "1px solid var(--mc-border)", overflow: "hidden", position: "relative" }}
+        style={{ height: 480, borderRadius: 16, border: "1px solid var(--mc-border)", overflow: "hidden", position: "relative", background: "#04030C" }}
       >
-        <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
+        <canvas ref={canvasRef} style={{ display: "block" }} />
       </div>
       {/* Info panel */}
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -575,6 +575,7 @@ const Index: React.FC = () => {
           position: "relative",
           zIndex: 10,
           padding: "120px 7vw",
+          background: "#04030C",
         }}
       >
         <p style={{
@@ -644,6 +645,7 @@ const Index: React.FC = () => {
           position: "relative",
           zIndex: 10,
           padding: "100px 7vw",
+          background: "#04030C",
         }}
       >
         <div style={{ textAlign: "center", marginBottom: 48 }}>
@@ -676,6 +678,7 @@ const Index: React.FC = () => {
           zIndex: 10,
           padding: "100px 7vw",
           textAlign: "center",
+          background: "#04030C",
         }}
       >
         <blockquote style={{
@@ -701,6 +704,7 @@ const Index: React.FC = () => {
           justifyContent: "space-between",
           padding: "24px 7vw",
           borderTop: "1px solid var(--mc-border)",
+          background: "#04030C",
         }}
       >
         <span className="font-logo" style={{ fontSize: 14 }}>MemoryCube</span>
