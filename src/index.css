@@ -266,32 +266,56 @@ body::before {
     padding: 5px 10px !important;
   }
 
-  /* FIX 1 — Hero section */
+  /* FIX 1 — Hero section: stack vertically, no overlap */
   .hero-section {
-    overflow: hidden;
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow: hidden !important;
+    position: relative !important;
   }
+
   .hero-content {
     position: relative !important;
     top: auto !important;
     left: auto !important;
     transform: none !important;
-    padding: 100px 24px 40px !important;
+    width: 100% !important;
     max-width: 100% !important;
-    background: linear-gradient(180deg, rgba(4,3,12,0.85) 70%, transparent);
+    padding: 80px 24px 32px !important;
+    background: var(--mc-bg) !important;
+    z-index: 10 !important;
+    flex-shrink: 0 !important;
   }
+
+  .hero-headline {
+    font-size: 42px !important;
+    line-height: 1 !important;
+  }
+
+  .hero-sub {
+    font-size: 11px !important;
+    margin-bottom: 24px !important;
+  }
+
   .hero-ctas {
-    flex-direction: column;
+    flex-direction: column !important;
+    gap: 10px !important;
   }
   .hero-ctas button {
-    width: 100%;
-  }
-  .hero-canvas, #hero-canvas {
-    position: absolute !important;
     width: 100% !important;
-    height: 100% !important;
-    top: 0;
-    left: 0;
-    opacity: 0.4;
+    text-align: center !important;
+  }
+
+  /* Canvas — bottom half, contained */
+  #hero-canvas, .hero-canvas {
+    position: relative !important;
+    width: 100% !important;
+    height: 340px !important;
+    display: block !important;
+    flex-shrink: 0 !important;
+    opacity: 1 !important;
   }
 
   /* FIX 2 — Stats bar */
@@ -307,6 +331,10 @@ body::before {
   .demo-memories-row {
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .demo-memories-cities {
+    flex-wrap: wrap !important;
+    gap: 8px 16px !important;
   }
 
   /* FIX 3 — Demo section */
