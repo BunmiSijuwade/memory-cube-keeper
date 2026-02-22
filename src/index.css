@@ -78,6 +78,7 @@ body::before {
 
   html, body, #root {
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
   body {
@@ -241,7 +242,7 @@ body::before {
     display: none;
   }
   .hero-headline {
-    font-size: 48px !important;
+    font-size: 44px !important;
   }
   .hero-option-cards {
     grid-template-columns: repeat(2, 1fr) !important;
@@ -266,14 +267,17 @@ body::before {
   }
 
   /* FIX 1 — Hero section */
+  .hero-section {
+    overflow: hidden;
+  }
   .hero-content {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
-    padding: 80px 24px 24px;
-    max-width: 100%;
-    background: linear-gradient(180deg, rgba(4,3,12,0.9) 60%, transparent);
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    padding: 100px 24px 40px !important;
+    max-width: 100% !important;
+    background: linear-gradient(180deg, rgba(4,3,12,0.85) 70%, transparent);
   }
   .hero-ctas {
     flex-direction: column;
@@ -297,7 +301,8 @@ body::before {
     padding: 20px 24px !important;
   }
   .stats-divider {
-    display: none;
+    width: 100% !important;
+    height: 1px !important;
   }
   .demo-memories-row {
     flex-wrap: wrap;

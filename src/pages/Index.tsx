@@ -471,6 +471,7 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
 
   useEffect(() => {
     const canvas = canvasRef.current!;
+    const isMobile = window.innerWidth < 768;
 
     let group: THREE.Group;
     let renderer: THREE.WebGLRenderer;
@@ -486,6 +487,13 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
       const result = createCubeScene(canvas, window.innerWidth, window.innerHeight, GLOBAL_FACES);
       renderer = result.renderer; scene = result.scene; camera = result.camera;
       group = result.cubeG; pl = result.pl;
+    }
+
+    // Mobile adjustments: smaller cube, no drag, gentler rotation
+    if (isMobile) {
+      camera.position.z = 5;
+      group.scale.setScalar(0.65);
+      canvas.style.pointerEvents = 'none';
     }
 
     let isDragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0;
@@ -506,12 +514,14 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
       prevX = e.touches[0].clientX; prevY = e.touches[0].clientY;
     };
 
-    canvas.addEventListener("mousedown", onMouseDown);
-    window.addEventListener("mouseup", onMouseUp);
-    window.addEventListener("mousemove", onMouseMove);
-    canvas.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd);
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    if (!isMobile) {
+      canvas.addEventListener("mousedown", onMouseDown);
+      window.addEventListener("mouseup", onMouseUp);
+      window.addEventListener("mousemove", onMouseMove);
+      canvas.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchend", onTouchEnd);
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+    }
 
     let animId: number;
     const clock = { t: 0, last: Date.now() };
@@ -520,7 +530,12 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
       const now = Date.now();
       const dt = Math.min((now - clock.last) / 1000, 0.05);
       clock.last = now; clock.t += dt;
-      if (!isDragging) {
+
+      if (isMobile) {
+        // Gentle auto-rotate only on mobile
+        group.rotation.y += 0.008;
+        group.rotation.x = Math.sin(Date.now() * 0.0003) * 0.2;
+      } else if (!isDragging) {
         velX *= 0.93; velY *= 0.93;
         group.rotation.x += velX;
         group.rotation.y += velY;
@@ -542,12 +557,14 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
 
     return () => {
       cancelAnimationFrame(animId);
-      canvas.removeEventListener("mousedown", onMouseDown);
-      window.removeEventListener("mouseup", onMouseUp);
-      window.removeEventListener("mousemove", onMouseMove);
-      canvas.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchmove", onTouchMove);
+      if (!isMobile) {
+        canvas.removeEventListener("mousedown", onMouseDown);
+        window.removeEventListener("mouseup", onMouseUp);
+        window.removeEventListener("mousemove", onMouseMove);
+        canvas.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchend", onTouchEnd);
+        window.removeEventListener("touchmove", onTouchMove);
+      }
       window.removeEventListener("resize", onResize);
       renderer.dispose();
     };
