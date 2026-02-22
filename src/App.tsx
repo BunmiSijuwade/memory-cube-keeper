@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { CubeProvider } from "@/context/CubeContext";
 import Index from "./pages/Index";
 import BuildPage from "./pages/BuildPage";
 import CubePage from "./pages/CubePage";
@@ -14,17 +15,19 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/build" element={<BuildPage />} />
-          <Route path="/cube" element={<CubePage />} />
-          <Route path="/event/:token" element={<EventPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <CubeProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/build" element={<BuildPage />} />
+            <Route path="/cube" element={<CubePage />} />
+            <Route path="/event/:token" element={<EventPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </CubeProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

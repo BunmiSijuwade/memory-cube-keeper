@@ -156,3 +156,27 @@ body::before {
 .mc-btn-primary:hover {
   opacity: 0.85;
 }
+
+/* ── Building state animations ── */
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+.mc-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: ringPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes stepBounce {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+.mc-step-active {
+  display: inline-block;
+  animation: stepBounce 0.6s ease-in-out infinite;
+}
