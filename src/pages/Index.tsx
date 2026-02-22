@@ -67,30 +67,70 @@ const CLUSTER_PILLS: { key: string; label: string; emoji: string; accent: string
   { key: 'people',        label: 'PEOPLE',        emoji: '🫂', accent: '#3DFFC0' },
 ];
 
-/* ── Unsplash photo maps ── */
-const LAGOS_PHOTOS: Record<string, string[]> = {
-  LEKKI:        Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 1}`),
-  BALOGUN:      Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 10}`),
-  VI:           Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 20}`),
-  'LAGOS ISL':  Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 30}`),
-  IKOYI:        Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 40}`),
-  'THE LAGOON': Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 50}`),
+/* ── Pexels photo fetching ── */
+const FACE_QUERIES: Record<string, string> = {
+  // Neighbourhood
+  LEKKI:        'Lagos Nigeria beach ocean',
+  BALOGUN:      'Nigerian market fabric colour',
+  VI:           'Lagos Nigeria city skyline',
+  'LAGOS ISL':  'Lagos Island Nigeria historic',
+  IKOYI:        'Nigeria garden green architecture',
+  'THE LAGOON': 'Lagos lagoon water sunset',
+  // Mood
+  ELECTRIC:     'Nigeria nightlife energy music',
+  GOLDEN:       'Nigeria golden hour sunset warm',
+  PEACEFUL:     'Nigeria nature calm morning',
+  CHAOTIC:      'Lagos traffic busy street',
+  NOSTALGIC:    'Nigeria vintage heritage old',
+  JOYFUL:       'Nigeria celebration festival joy',
+  // Food
+  SUYA:         'suya Nigerian street food',
+  'PEPPER SOUP':'Nigerian pepper soup food',
+  JOLLOF:       'jollof rice Nigerian food',
+  'PUFF PUFF':  'puff puff Nigerian snack',
+  'FRIED FISH': 'Nigerian fried fish food',
+  ZOBO:         'zobo drink hibiscus Nigeria',
+  // People
+  FAMILY:       'Nigerian family together',
+  FRIENDS:      'Nigerian friends celebration',
+  CELEBRATIONS: 'Nigerian wedding celebration',
+  ADVENTURES:   'Nigeria outdoor adventure',
+  STRANGERS:    'Nigeria people street portrait',
+  ELDERS:       'Nigeria elder wisdom portrait',
+  CHILDREN:     'Nigeria children playing joy',
+  SOLO:         'Nigeria solitude portrait',
+  // Time of day
+  DAWN:         'Nigeria sunrise dawn early morning',
+  MORNING:      'Nigeria morning sunlight city',
+  AFTERNOON:    'Nigeria afternoon busy sun',
+  'GOLDEN HR':  'Nigeria golden hour magic light',
+  NIGHT:        'Nigeria city night lights',
+  'LATE NIGHT': 'Nigeria late night street',
 };
 
-const MOOD_PHOTOS: Record<string, string[]> = {
-  ELECTRIC:  Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 60}`),
-  GOLDEN:    Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 70}`),
-  PEACEFUL:  Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 80}`),
-  CHAOTIC:   Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 90}`),
-  NOSTALGIC: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 100}`),
-  JOYFUL:    Array.from({ length: 8 }, (_, i) => `https://picsum.photos/400/400?random=${i + 110}`),
-};
+const photoCache: Record<string, string[]> = {};
 
-/* ── Get photos for a face by cluster ── */
-function getPhotosForFace(faceName: string, cluster: string): string[] {
-  if (cluster === 'neighbourhood') return LAGOS_PHOTOS[faceName] || [];
-  if (cluster === 'mood') return MOOD_PHOTOS[faceName] || [];
-  return [];
+async function fetchPexelsPhotos(query: string, count = 8): Promise<string[]> {
+  try {
+    const apiKey = import.meta.env.VITE_PEXELS_API_KEY;
+    if (!apiKey) return [];
+    const response = await fetch(
+      `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=${count}&orientation=square`,
+      { headers: { Authorization: apiKey } }
+    );
+    const data = await response.json();
+    return (data.photos || []).map((p: any) => p.src.medium);
+  } catch {
+    return [];
+  }
+}
+
+async function getPhotosForFace(faceName: string): Promise<string[]> {
+  if (photoCache[faceName]) return photoCache[faceName];
+  const query = FACE_QUERIES[faceName] || 'Nigeria culture';
+  const photos = await fetchPexelsPhotos(query, 8);
+  photoCache[faceName] = photos;
+  return photos;
 }
 
 function buildFaceTexture(face: FaceData, faceIndex: number, photos?: string[]): THREE.CanvasTexture {
@@ -298,13 +338,24 @@ function createCubeScene(
   ];
   const faceMeshes = faceConfigs.map(({ pos, rot }, i) => {
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.1 });
-    const facePhotos = opts?.cluster ? getPhotosForFace(faces[i].name, opts.cluster) : [];
-    mat.map = buildFaceTexture(faces[i], i, facePhotos.length > 0 ? facePhotos : undefined);
+    // Start with procedural art (no photos), lazy-load later
+    mat.map = buildFaceTexture(faces[i], i, undefined);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(SZ, SZ), mat);
     m.position.set(pos[0], pos[1], pos[2]);
     m.rotation.set(rot[0], rot[1], rot[2]);
     cubeG.add(m);
     return m;
+  });
+
+  // Lazy-load Pexels photos for each face
+  faces.forEach((face, i) => {
+    getPhotosForFace(face.name).then(photos => {
+      if (photos.length > 0) {
+        const mat = faceMeshes[i].material as THREE.MeshStandardMaterial;
+        mat.map = buildFaceTexture(face, i, photos);
+        mat.needsUpdate = true;
+      }
+    });
   });
 
   // Bright edge lines for face separation
@@ -593,7 +644,7 @@ const DemoCube: React.FC = () => {
     const container = containerRef.current!;
     const W = container.clientWidth;
     const H = container.clientHeight;
-    const result = createCubeScene(canvas, W, H, LAGOS_CLUSTERS[activeCluster] || LAGOS_CLUSTERS.mood, { cluster: activeCluster });
+    const result = createCubeScene(canvas, W, H, LAGOS_CLUSTERS[activeCluster] || LAGOS_CLUSTERS.mood);
     cubeRef.current = { ...result };
     const { renderer, scene, camera, cubeG, pl } = result;
 
@@ -909,7 +960,7 @@ const DemoCube: React.FC = () => {
             marginBottom: 16,
           }}>
             {Array.from({ length: 9 }, (_, i) => {
-              const facePhotos = getPhotosForFace(face.name, activeCluster);
+              const facePhotos = photoCache[face.name] || [];
               const photoUrl = facePhotos[i];
               const variations = [
                 `linear-gradient(135deg, ${face.colorBg}, ${face.accentColour}30)`,
