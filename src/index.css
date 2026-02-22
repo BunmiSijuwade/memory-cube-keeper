@@ -1,97 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital@1&family=Space+Mono:wght@400;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+:root {
+  /* ── MemoryCube Design Tokens ── */
+  --mc-bg:        #04030C;
+  --mc-surface:   #09081A;
+  --mc-surface2:  #0F0E22;
+  --mc-text:      #E2D8F5;
+  --mc-muted:     #4A3D6A;
+  --mc-border:    rgba(255, 255, 255, 0.06);
+  --mc-panel:     rgba(9, 8, 26, 0.92);
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+  --mc-accent:      #C084FC;
+  --mc-accent-dim:  rgba(192, 132, 252, 0.08);
+  --mc-green:       #3DFFC0;
+  --mc-green-dim:   rgba(61, 255, 192, 0.06);
+  --mc-blue:        #5BA8FF;
+  --mc-blue-dim:    rgba(91, 168, 255, 0.06);
+  --mc-rose:        #FF6B9D;
+  --mc-rose-dim:    rgba(255, 107, 157, 0.06);
+  --mc-gold:        #FCD34D;
+  --mc-gold-dim:    rgba(252, 211, 77, 0.06);
+  --mc-orange:      #FF7A3D;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+  /* ── Shadcn semantic tokens (dark only) ── */
+  --background: 260 60% 3%;
+  --foreground: 264 60% 93%;
+  --card: 260 50% 7%;
+  --card-foreground: 264 60% 93%;
+  --popover: 260 50% 7%;
+  --popover-foreground: 264 60% 93%;
+  --primary: 270 95% 75%;
+  --primary-foreground: 260 60% 5%;
+  --secondary: 260 40% 10%;
+  --secondary-foreground: 264 60% 93%;
+  --muted: 260 28% 33%;
+  --muted-foreground: 260 28% 33%;
+  --accent: 270 95% 75%;
+  --accent-foreground: 260 60% 5%;
+  --destructive: 340 80% 60%;
+  --destructive-foreground: 264 60% 93%;
+  --border: 0 0% 100% / 0.06;
+  --input: 260 40% 10%;
+  --ring: 270 95% 75%;
+  --radius: 0.75rem;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+  --sidebar-background: 260 50% 7%;
+  --sidebar-foreground: 264 60% 93%;
+  --sidebar-primary: 270 95% 75%;
+  --sidebar-primary-foreground: 260 60% 5%;
+  --sidebar-accent: 260 40% 10%;
+  --sidebar-accent-foreground: 264 60% 93%;
+  --sidebar-border: 0 0% 100% / 0.06;
+  --sidebar-ring: 270 95% 75%;
+}
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
+/* ── Grid overlay ── */
+body::before {
+  content: '';
+  background:
+    linear-gradient(rgba(192, 132, 252, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(192, 132, 252, 0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
 }
 
 @layer base {
@@ -99,7 +76,83 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground;
+  html, body, #root {
+    min-height: 100vh;
   }
+
+  body {
+    background-color: var(--mc-bg);
+    color: var(--mc-text);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ── Typography utilities ── */
+.font-heading {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 2px;
+}
+
+.font-mono {
+  font-family: 'Space Mono', monospace;
+}
+
+.font-logo {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: var(--mc-accent);
+}
+
+.label-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--mc-muted);
+}
+
+/* ── Panel utility ── */
+.mc-panel {
+  background: var(--mc-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--mc-border);
+}
+
+/* ── Card utility ── */
+.mc-card {
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-border);
+  border-radius: 12px;
+}
+
+.mc-card-accent {
+  background: var(--mc-accent-dim);
+  border: 1px solid rgba(192, 132, 252, 0.25);
+  border-radius: 12px;
+}
+
+/* ── Primary button ── */
+.mc-btn-primary {
+  background: var(--mc-accent);
+  color: #07060F;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  border-radius: 20px;
+  text-transform: uppercase;
+  padding: 10px 24px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.mc-btn-primary:hover {
+  opacity: 0.85;
 }
