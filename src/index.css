@@ -158,6 +158,11 @@ body::before {
 }
 
 /* ── Building state animations ── */
+@keyframes livePulse {
+  0%,100% { box-shadow: 0 0 8px #3DFFC0; }
+  50% { box-shadow: 0 0 14px #3DFFC0, 0 0 28px rgba(61,255,192,0.3); }
+}
+
 @keyframes ringPulse {
   0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1); }
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
