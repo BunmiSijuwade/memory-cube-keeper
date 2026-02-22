@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      cubes: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string | null
+          photos: string[] | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name?: string | null
+          photos?: string[] | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string | null
+          photos?: string[] | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       event_access: {
         Row: {
           event_id: string | null
