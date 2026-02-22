@@ -1,6 +1,8 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCube, ClusterMode } from "@/context/CubeContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Camera } from "lucide-react";
 
 /* ── Cluster mode options ── */
@@ -12,20 +14,20 @@ const MODES: { key: ClusterMode; emoji: string; label: string; desc: string }[] 
 
 /* ── Progress steps ── */
 const STEPS = [
-  "Reading photo metadata",
-  "Detecting locations",
-  "Clustering into faces",
-  "Generating artwork for empty cells",
+  "Checking authentication",
+  "Uploading photos",
+  "Saving cube metadata",
   "Cube ready",
 ];
 
 const BuildPage: React.FC = () => {
   const navigate = useNavigate();
-  const { clusterMode, setClusterMode, photoFiles, thumbnailUrls, addPhotos, removePhoto, clearPhotos, setFaces } = useCube();
+  const { clusterMode, setClusterMode, photoFiles, thumbnailUrls, addPhotos, removePhoto, clearPhotos } = useCube();
 
   const [isBuilding, setIsBuilding] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [currentStep, setCurrentStep] = useState(-1);
+  const [cubeName, setCubeName] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const hasPhotos = photoFiles.length > 0;
@@ -53,44 +55,88 @@ const BuildPage: React.FC = () => {
     [handleFiles]
   );
 
-  /* ── Build simulation ── */
-  const startBuild = useCallback(() => {
+  /* ── Build: upload photos & save cube ── */
+  const startBuild = useCallback(async () => {
     setIsBuilding(true);
     setCurrentStep(0);
-  }, []);
 
-  useEffect(() => {
-    if (!isBuilding || currentStep < 0) return;
-    if (currentStep >= STEPS.length) return;
-
-    const delay = currentStep === STEPS.length - 1 ? 500 : 600 + Math.random() * 200;
-
-    const timer = setTimeout(() => {
-      if (currentStep < STEPS.length - 1) {
-        setCurrentStep((s) => s + 1);
-      } else {
-        /* Generate mock faces for the cube page */
-        const faceNames = ["Front", "Back", "Left", "Right", "Top", "Bottom"];
-        const emojis = ["🌅", "🏔️", "🌊", "🌸", "🌙", "⭐"];
-        const colours = ["#C084FC", "#3DFFC0", "#5BA8FF", "#FF6B9D", "#FCD34D", "#FF7A3D"];
-        const mockFaces = faceNames.map((name, i) => ({
-          id: crypto.randomUUID(),
-          name,
-          emoji: emojis[i],
-          accentColour: colours[i],
-          position: i,
-          photoUrls: thumbnailUrls.slice(
-            Math.floor((i / 6) * thumbnailUrls.length),
-            Math.floor(((i + 1) / 6) * thumbnailUrls.length)
-          ),
-        }));
-        setFaces(mockFaces);
-        navigate("/cube");
+    try {
+      // Step 0: Check auth
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        toast.error("Please sign in first");
+        setIsBuilding(false);
+        setCurrentStep(-1);
+        return;
       }
-    }, delay);
+      const userId = session.user.id;
+      const cubeId = crypto.randomUUID();
 
-    return () => clearTimeout(timer);
-  }, [isBuilding, currentStep, thumbnailUrls, setFaces, navigate]);
+      // Step 1: Upload photos
+      setCurrentStep(1);
+      const photoUrls: string[] = [];
+
+      for (const file of photoFiles) {
+        const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+        const filePath = `${userId}/${cubeId}/${crypto.randomUUID()}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("cube-photos")
+          .upload(filePath, file, { contentType: file.type || "image/jpeg" });
+
+        if (uploadErr) {
+          console.error("Upload error:", uploadErr);
+          toast.error(`Failed to upload ${file.name}`);
+          continue;
+        }
+
+        const { data: urlData } = supabase.storage
+          .from("cube-photos")
+          .getPublicUrl(filePath);
+        if (urlData?.publicUrl) {
+          photoUrls.push(urlData.publicUrl);
+        }
+      }
+
+      if (photoUrls.length === 0) {
+        toast.error("No photos were uploaded successfully");
+        setIsBuilding(false);
+        setCurrentStep(-1);
+        return;
+      }
+
+      // Step 2: Insert cube row
+      setCurrentStep(2);
+      const { error: insertErr } = await supabase
+        .from("cubes")
+        .insert({
+          id: cubeId,
+          user_id: userId,
+          name: cubeName.trim() || "My Cube",
+          photos: photoUrls,
+        });
+
+      if (insertErr) {
+        console.error("Insert error:", insertErr);
+        toast.error("Failed to save cube");
+        setIsBuilding(false);
+        setCurrentStep(-1);
+        return;
+      }
+
+      // Step 3: Done
+      setCurrentStep(3);
+      clearPhotos();
+
+      setTimeout(() => {
+        navigate(`/cube/${cubeId}`);
+      }, 600);
+    } catch (err: any) {
+      console.error("Build error:", err);
+      toast.error("Something went wrong");
+      setIsBuilding(false);
+      setCurrentStep(-1);
+    }
+  }, [photoFiles, cubeName, clearPhotos, navigate]);
 
   /* ── BUILDING STATE ── */
   if (isBuilding) {
@@ -135,7 +181,7 @@ const BuildPage: React.FC = () => {
           BUILDING YOUR CUBE
         </h2>
         <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--mc-muted)", marginTop: 6 }}>
-          Clustering {photoFiles.length} photos by {modeLabel}...
+          Uploading {photoFiles.length} photos...
         </p>
 
         {/* Progress steps */}
@@ -198,6 +244,27 @@ const BuildPage: React.FC = () => {
         >
           Upload Your Photos
         </h1>
+
+        {/* Cube name input */}
+        <div className="mb-4">
+          <input
+            type="text"
+            placeholder="Name your cube (optional)"
+            value={cubeName}
+            onChange={(e) => setCubeName(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "10px 14px",
+              borderRadius: 10,
+              border: "1px solid rgba(192,132,252,0.2)",
+              background: "rgba(255,255,255,0.03)",
+              color: "var(--mc-text)",
+              fontFamily: "'Space Mono', monospace",
+              fontSize: 12,
+              outline: "none",
+            }}
+          />
+        </div>
 
         {/* Drop zone */}
         <div
@@ -263,7 +330,6 @@ const BuildPage: React.FC = () => {
                     alt={`Photo ${i + 1}`}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
-                  {/* Dark overlay on hover */}
                   <div
                     className="delete-btn"
                     style={{
@@ -275,7 +341,6 @@ const BuildPage: React.FC = () => {
                       pointerEvents: 'none',
                     }}
                   />
-                  {/* Delete button */}
                   <button
                     className="delete-btn"
                     onClick={(e) => { e.stopPropagation(); removePhoto(i); }}
