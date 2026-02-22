@@ -1162,15 +1162,18 @@ const Index: React.FC = () => {
         {/* Bottom-left floating panel — LIVE GLOBE */}
         <div className="hero-floating-panel" style={{
           position: "absolute",
-          bottom: 40,
+          bottom: 32,
           left: 32,
+          top: "auto",
+          right: "auto",
           zIndex: 20,
           pointerEvents: "auto",
-          background: "rgba(9,8,26,0.85)",
-          border: "1px solid var(--mc-border)",
+          background: "rgba(9,8,26,0.88)",
+          border: "1px solid rgba(255,255,255,0.08)",
           borderRadius: 10,
           padding: "14px 18px",
-          minWidth: 180,
+          backdropFilter: "blur(20px)",
+          minWidth: 210,
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#3DFFC0", display: "inline-block", animation: "livePulse 2s ease-in-out infinite" }} />
@@ -1219,14 +1222,14 @@ const Index: React.FC = () => {
         {/* Hero content — left aligned */}
         <div className="hero-content" style={{
           position: "absolute",
-          top: "18%",
+          top: 90,
           left: "7vw",
+          right: "auto",
+          bottom: "auto",
+          transform: "none",
           maxWidth: 480,
-          textAlign: "left",
           zIndex: 10,
           pointerEvents: "auto",
-          background: "linear-gradient(90deg, rgba(4,3,12,0.75) 0%, rgba(4,3,12,0.4) 70%, transparent 100%)",
-          padding: "40px 60px 40px 0",
         }}>
           <p className="hero-eyebrow" style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 5, color: "#C084FC", marginBottom: 16 }}>
             MEMORIES WORTH EXPLORING
