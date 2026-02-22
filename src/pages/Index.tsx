@@ -1240,16 +1240,27 @@ const Index: React.FC = () => {
           ))}
         </div>
 
-        {/* Centre hero text */}
-        <div style={{ textAlign: "center", pointerEvents: "auto", maxWidth: 600 }}>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 5, color: "#C084FC", marginBottom: 20 }}>
+        {/* Hero content — left aligned */}
+        <div className="hero-content" style={{
+          position: "absolute",
+          top: "50%",
+          left: "7vw",
+          transform: "translateY(-50%)",
+          maxWidth: 520,
+          textAlign: "left",
+          zIndex: 10,
+          pointerEvents: "auto",
+          background: "linear-gradient(90deg, rgba(4,3,12,0.75) 0%, rgba(4,3,12,0.4) 70%, transparent 100%)",
+          padding: "40px 60px 40px 0",
+        }}>
+          <p className="hero-eyebrow" style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 5, color: "#C084FC", marginBottom: 16 }}>
             MEMORIES WORTH EXPLORING
           </p>
           <h1 className="hero-headline" style={{
             fontFamily: "'Bebas Neue', sans-serif",
             fontSize: "clamp(52px, 7vw, 88px)",
             letterSpacing: 3,
-            lineHeight: 1,
+            lineHeight: 0.95,
             color: "#ffffff",
             marginBottom: 0,
           }}>
@@ -1259,8 +1270,8 @@ const Index: React.FC = () => {
             fontFamily: "'Bebas Neue', sans-serif",
             fontSize: "clamp(52px, 7vw, 88px)",
             letterSpacing: 3,
-            lineHeight: 1,
-            marginBottom: 24,
+            lineHeight: 0.95,
+            marginBottom: 20,
             background: "linear-gradient(90deg, #C084FC, #5BA8FF)",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
@@ -1268,9 +1279,44 @@ const Index: React.FC = () => {
           }}>
             IN 3D
           </h1>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, lineHeight: 2, color: "rgba(226,216,245,0.5)", maxWidth: 480, margin: "0 auto" }}>
+          <p className="hero-sub" style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, lineHeight: 2, color: "rgba(226,216,245,0.65)", maxWidth: 420, marginBottom: 32 }}>
             Not just travel. Every place you've lived, eaten, loved, or been.
           </p>
+          <div className="hero-ctas" style={{ display: "flex", gap: 12 }}>
+            <Link to="/build">
+              <button className="btn-primary" style={{
+                padding: "14px 28px",
+                borderRadius: 24,
+                background: "#C084FC",
+                color: "#07060F",
+                fontFamily: "'Space Mono', monospace",
+                fontSize: 9,
+                fontWeight: 700,
+                letterSpacing: 1.5,
+                textTransform: "uppercase" as const,
+                border: "none",
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+              }}>
+                Upload Photos
+              </button>
+            </Link>
+            <button className="btn-ghost" onClick={() => document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' })} style={{
+              padding: "14px 28px",
+              borderRadius: 24,
+              background: "transparent",
+              border: "1px solid rgba(192,132,252,0.35)",
+              color: "#C084FC",
+              fontFamily: "'Space Mono', monospace",
+              fontSize: 9,
+              letterSpacing: 1.5,
+              textTransform: "uppercase" as const,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}>
+              Explore Demo
+            </button>
+          </div>
         </div>
 
       </section>
