@@ -20,6 +20,8 @@ interface CubeContextValue {
   setPhotoFiles: React.Dispatch<React.SetStateAction<File[]>>;
   thumbnailUrls: string[];
   addPhotos: (files: File[]) => void;
+  removePhoto: (index: number) => void;
+  clearPhotos: () => void;
 }
 
 const CubeContext = createContext<CubeContextValue | null>(null);
@@ -42,6 +44,20 @@ export const CubeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setThumbnailUrls((prev) => [...prev, ...urls]);
   }, []);
 
+  const removePhoto = useCallback((index: number) => {
+    setPhotoFiles((prev) => prev.filter((_, i) => i !== index));
+    setThumbnailUrls((prev) => {
+      URL.revokeObjectURL(prev[index]);
+      return prev.filter((_, i) => i !== index);
+    });
+  }, []);
+
+  const clearPhotos = useCallback(() => {
+    thumbnailUrls.forEach((url) => URL.revokeObjectURL(url));
+    setPhotoFiles([]);
+    setThumbnailUrls([]);
+  }, [thumbnailUrls]);
+
   return (
     <CubeContext.Provider
       value={{
@@ -53,6 +69,8 @@ export const CubeProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setPhotoFiles,
         thumbnailUrls,
         addPhotos,
+        removePhoto,
+        clearPhotos,
       }}
     >
       {children}
