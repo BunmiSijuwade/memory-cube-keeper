@@ -1096,13 +1096,12 @@ const STEPS = [
    INDEX PAGE
    ══════════════════════════════════════════════════ */
 const Index: React.FC = () => {
-  const [heroMode, setHeroMode] = useState<'sphere' | 'cube'>('sphere');
   const [shareUrl, setShareUrl] = useState('');
   const [showShareInput, setShowShareInput] = useState(false);
 
   return (
     <div style={{ background: "var(--mc-bg)", minHeight: "100vh" }}>
-      <BackgroundCanvas mode={heroMode} />
+      <BackgroundCanvas mode={'cube'} />
 
       {/* ── TOPNAV ── */}
       <header
@@ -1220,9 +1219,8 @@ const Index: React.FC = () => {
         {/* Hero content — left aligned */}
         <div className="hero-content" style={{
           position: "absolute",
-          top: "50%",
+          top: "18%",
           left: "7vw",
-          transform: "translateY(-55%)",
           maxWidth: 480,
           textAlign: "left",
           zIndex: 10,
