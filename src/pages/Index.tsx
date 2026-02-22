@@ -606,6 +606,7 @@ const DemoCube: React.FC = () => {
   const [activeFace, setActiveFace] = useState(0);
   const [activeCluster, setActiveCluster] = useState('mood');
   const [cubeOpacity, setCubeOpacity] = useState(1);
+  const [gridPhotos, setGridPhotos] = useState<string[]>([]);
   const cubeRef = useRef<{
     cubeG: THREE.Group; edgeMat: THREE.LineBasicMaterial;
     pl: THREE.PointLight; faceMeshes: THREE.Mesh[];
@@ -613,7 +614,13 @@ const DemoCube: React.FC = () => {
   } | null>(null);
 
   const currentFaces = LAGOS_CLUSTERS[activeCluster];
+  const face = currentFaces[activeFace];
 
+  useEffect(() => {
+    if (face) {
+      getPhotosForFace(face.name).then(photos => setGridPhotos(photos));
+    }
+  }, [face?.name]);
   useEffect(() => {
     const canvas = canvasRef.current!;
     const container = containerRef.current!;
@@ -699,7 +706,7 @@ const DemoCube: React.FC = () => {
     }, 150);
   }, [activeCluster]);
 
-  const face = currentFaces[activeFace];
+  // face already declared above
   const maxCount = Math.max(...currentFaces.map(f => f.count), 1);
 
   return (
@@ -937,8 +944,7 @@ const DemoCube: React.FC = () => {
             {Array.from({ length: 9 }, (_, i) => {
               if (i === 4) return null; // centre cell handled by face label above
               const isPhotoSlot = [0, 2, 5, 7].includes(i);
-              const facePhotos = photoCache[face.name] || [];
-              const photoUrl = facePhotos[Math.floor(i / 2)];
+              const photoUrl = gridPhotos[Math.floor(i / 2)];
 
               return (
                 <div key={`${activeCluster}-${activeFace}-${i}`} style={{
