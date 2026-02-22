@@ -225,6 +225,13 @@ body::before {
   .hero-headline {
     font-size: clamp(42px, 12vw, 88px) !important;
   }
+  .hero-option-cards {
+    grid-template-columns: repeat(2, 1fr) !important;
+    bottom: 20px !important;
+  }
+  .hero-floating-panel {
+    display: none !important;
+  }
   .how-it-works-headline {
     font-size: clamp(32px, 9vw, 58px) !important;
   }
@@ -247,5 +254,11 @@ body::before {
   }
   .demo-cube-container {
     height: 260px !important;
+  }
+  .hero-option-cards {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    left: 12px !important;
+    right: 12px !important;
   }
 }

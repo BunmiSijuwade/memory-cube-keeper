@@ -377,10 +377,99 @@ function createCubeScene(
   return { renderer, scene, camera, cubeG, faceMeshes, edgeMat, pl };
 }
 
+/* ── City coordinates for globe (lat/lon → spherical) ── */
+const CITY_COORDS: { name: string; lat: number; lon: number; color: string; count: number }[] = [
+  { name: 'Lagos',  lat: 6.45, lon: 3.40, color: '#3DFFC0', count: 97 },
+  { name: 'Tokyo',  lat: 35.68, lon: 139.69, color: '#C084FC', count: 189 },
+  { name: 'NYC',    lat: 40.71, lon: -74.01, color: '#FCD34D', count: 521 },
+  { name: 'London', lat: 51.51, lon: -0.13, color: '#FF6B9D', count: 213 },
+  { name: 'Accra',  lat: 5.60, lon: -0.19, color: '#FF7A3D', count: 134 },
+  { name: 'Paris',  lat: 48.86, lon: 2.35, color: '#5BA8FF', count: 156 },
+];
+
+function latLonToSphere(lat: number, lon: number, radius: number): [number, number, number] {
+  const phi = (90 - lat) * (Math.PI / 180);
+  const theta = (lon + 180) * (Math.PI / 180);
+  return [
+    -(radius * Math.sin(phi) * Math.cos(theta)),
+    radius * Math.cos(phi),
+    radius * Math.sin(phi) * Math.sin(theta),
+  ];
+}
+
+function createGlobeScene(canvas: HTMLCanvasElement, width: number, height: number) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height);
+  renderer.setClearColor(0x04030c, 1);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 200);
+  camera.position.set(0, 0, 4.5);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+  const dl = new THREE.DirectionalLight(0xc084fc, 0.8);
+  dl.position.set(5, 8, 5);
+  scene.add(dl);
+  const pl = new THREE.PointLight(0xc084fc, 0.6, 20);
+  scene.add(pl);
+
+  // Stars
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(2400 * 3);
+  for (let i = 0; i < starPos.length; i++) starPos[i] = (Math.random() - 0.5) * 180;
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffb7c5, size: 0.055, transparent: true, opacity: 0.25 })));
+
+  const globeG = new THREE.Group();
+  const RADIUS = 1.6;
+
+  // Wireframe sphere
+  const sphereGeo = new THREE.SphereGeometry(RADIUS, 32, 32);
+  const wireframe = new THREE.LineSegments(
+    new THREE.EdgesGeometry(sphereGeo),
+    new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.08 })
+  );
+  globeG.add(wireframe);
+
+  // Latitude/longitude lines
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI;
+    const ringGeo = new THREE.RingGeometry(RADIUS - 0.002, RADIUS + 0.002, 64);
+    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.05, side: THREE.DoubleSide }));
+    ring.rotation.y = angle;
+    globeG.add(ring);
+  }
+
+  // Mini cubes at city locations
+  const miniCubeGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
+  CITY_COORDS.forEach((city) => {
+    const [x, y, z] = latLonToSphere(city.lat, city.lon, RADIUS);
+    const hex = parseInt(city.color.replace('#', ''), 16);
+    const mat = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.5, roughness: 0.3 });
+    const cube = new THREE.Mesh(miniCubeGeo, mat);
+    cube.position.set(x, y, z);
+    cube.lookAt(0, 0, 0);
+    globeG.add(cube);
+
+    // Glow dot
+    const dotGeo = new THREE.SphereGeometry(0.025, 8, 8);
+    const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.6 }));
+    dot.position.set(x * 1.06, y * 1.06, z * 1.06);
+    globeG.add(dot);
+  });
+
+  globeG.rotation.set(0.3, 0.5, 0);
+  scene.add(globeG);
+
+  return { renderer, scene, camera, globeG, pl };
+}
+
 /* ══════════════════════════════════════════════════
-   BACKGROUND CUBE (full-screen, behind everything)
+   BACKGROUND CANVAS (full-screen, behind everything)
+   — supports globe and cube modes
    ══════════════════════════════════════════════════ */
-const BackgroundCube: React.FC = () => {
+const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
 
@@ -405,7 +494,22 @@ const BackgroundCube: React.FC = () => {
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const { renderer, scene, camera, cubeG, pl } = createCubeScene(canvas, window.innerWidth, window.innerHeight, GLOBAL_FACES);
+
+    let group: THREE.Group;
+    let renderer: THREE.WebGLRenderer;
+    let scene: THREE.Scene;
+    let camera: THREE.PerspectiveCamera;
+    let pl: THREE.PointLight;
+
+    if (mode === 'sphere') {
+      const result = createGlobeScene(canvas, window.innerWidth, window.innerHeight);
+      renderer = result.renderer; scene = result.scene; camera = result.camera;
+      group = result.globeG; pl = result.pl;
+    } else {
+      const result = createCubeScene(canvas, window.innerWidth, window.innerHeight, GLOBAL_FACES);
+      renderer = result.renderer; scene = result.scene; camera = result.camera;
+      group = result.cubeG; pl = result.pl;
+    }
 
     let isDragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0;
     const onMouseDown = (e: MouseEvent) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; velX = velY = 0; };
@@ -413,7 +517,7 @@ const BackgroundCube: React.FC = () => {
     const onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
       velX = (e.clientY - prevY) * 0.007; velY = (e.clientX - prevX) * 0.007;
-      cubeG.rotation.x += velX; cubeG.rotation.y += velY;
+      group.rotation.x += velX; group.rotation.y += velY;
       prevX = e.clientX; prevY = e.clientY;
     };
     const onTouchStart = (e: TouchEvent) => { isDragging = true; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; velX = velY = 0; };
@@ -421,7 +525,7 @@ const BackgroundCube: React.FC = () => {
     const onTouchMove = (e: TouchEvent) => {
       if (!isDragging) return;
       velX = (e.touches[0].clientY - prevY) * 0.007; velY = (e.touches[0].clientX - prevX) * 0.007;
-      cubeG.rotation.x += velX; cubeG.rotation.y += velY;
+      group.rotation.x += velX; group.rotation.y += velY;
       prevX = e.touches[0].clientX; prevY = e.touches[0].clientY;
     };
 
@@ -441,11 +545,11 @@ const BackgroundCube: React.FC = () => {
       clock.last = now; clock.t += dt;
       if (!isDragging) {
         velX *= 0.93; velY *= 0.93;
-        cubeG.rotation.x += velX;
-        cubeG.rotation.y += velY;
+        group.rotation.x += velX;
+        group.rotation.y += velY;
         const t = clock.t;
-        cubeG.rotation.y += 0.004 + Math.sin(t * 0.3) * 0.002;
-        cubeG.rotation.x += Math.sin(t * 0.2) * 0.001;
+        group.rotation.y += 0.004 + Math.sin(t * 0.3) * 0.002;
+        group.rotation.x += Math.sin(t * 0.2) * 0.001;
       }
       pl.position.set(Math.sin(clock.t * 0.35) * 5, Math.cos(clock.t * 0.28) * 4, 3);
       renderer.render(scene, camera);
@@ -470,7 +574,7 @@ const BackgroundCube: React.FC = () => {
       window.removeEventListener("resize", onResize);
       renderer.dispose();
     };
-  }, []);
+  }, [mode]);
 
   return (
     <>
@@ -992,9 +1096,13 @@ const STEPS = [
    INDEX PAGE
    ══════════════════════════════════════════════════ */
 const Index: React.FC = () => {
+  const [heroMode, setHeroMode] = useState<'sphere' | 'cube'>('sphere');
+  const [shareUrl, setShareUrl] = useState('');
+  const [showShareInput, setShowShareInput] = useState(false);
+
   return (
     <div style={{ background: "var(--mc-bg)", minHeight: "100vh" }}>
-      <BackgroundCube />
+      <BackgroundCanvas mode={heroMode} />
 
       {/* ── TOPNAV ── */}
       <header
@@ -1014,53 +1122,235 @@ const Index: React.FC = () => {
         }}
       >
         <span className="font-logo" style={{ fontSize: 17 }}>MemoryCube</span>
-        <div className="topnav-links" style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          <a href="#how-it-works" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 2, color: "var(--mc-muted)", textDecoration: "none", cursor: "pointer", transition: "color 150ms ease" }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--mc-text)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--mc-muted)"; }}>
-            HOW IT WORKS
-          </a>
-          <a href="#demo" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 2, color: "var(--mc-muted)", textDecoration: "none", cursor: "pointer", transition: "color 150ms ease" }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--mc-text)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--mc-muted)"; }}>
-            TRY DEMO
-          </a>
-          <Link to="/build" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "var(--mc-accent)", color: "#07060F", padding: "8px 20px", borderRadius: 20, border: "none", textDecoration: "none", cursor: "pointer" }}>
-            TRY FREE
+
+        {/* Centre toggle */}
+        <div className="topnav-links" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", display: "flex", alignItems: "center", border: "1px solid var(--mc-border)", borderRadius: 20, padding: 4 }}>
+          {(['sphere', 'cube'] as const).map((m) => (
+            <button
+              key={m}
+              onClick={() => setHeroMode(m)}
+              style={{
+                fontFamily: "'Space Mono', monospace",
+                fontSize: 9,
+                letterSpacing: 1,
+                padding: "5px 16px",
+                borderRadius: 16,
+                border: "none",
+                cursor: "pointer",
+                transition: "all 150ms ease",
+                background: heroMode === m ? "rgba(255,255,255,0.1)" : "transparent",
+                color: heroMode === m ? "#ffffff" : "rgba(226,216,245,0.3)",
+              }}
+            >
+              {m === 'sphere' ? '🌐 SPHERE' : '⬛ CUBE'}
+            </button>
+          ))}
+        </div>
+
+        <div className="topnav-links" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <button style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: 9,
+            letterSpacing: 1,
+            padding: "8px 18px",
+            borderRadius: 20,
+            border: "1px solid var(--mc-border)",
+            background: "transparent",
+            color: "var(--mc-text)",
+            cursor: "pointer",
+          }}>
+            SIGN IN
+          </button>
+          <Link to="/build" style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: 9,
+            letterSpacing: 2,
+            fontWeight: 700,
+            textTransform: "uppercase",
+            background: "#C084FC",
+            color: "#07060F",
+            padding: "8px 20px",
+            borderRadius: 20,
+            border: "none",
+            textDecoration: "none",
+            cursor: "pointer",
+          }}>
+            GET STARTED
           </Link>
         </div>
       </header>
 
       {/* ── HERO SECTION ── */}
-      <section className="hero-content" style={{ position: "relative", zIndex: 10, minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 7vw", maxWidth: 520, pointerEvents: "none" }}>
-        <div style={{ pointerEvents: "auto" }}>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 5, color: "var(--mc-accent)", marginBottom: 20 }}>
+      <section style={{ position: "relative", zIndex: 10, minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>
+
+        {/* Top-left floating panel — LIVE GLOBE */}
+        <div className="hero-floating-panel" style={{
+          position: "absolute",
+          top: 80,
+          left: 28,
+          pointerEvents: "auto",
+          background: "rgba(9,8,26,0.85)",
+          border: "1px solid var(--mc-border)",
+          borderRadius: 10,
+          padding: "14px 18px",
+          minWidth: 180,
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#3DFFC0", display: "inline-block" }} />
+            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "rgba(226,216,245,0.45)", textTransform: "uppercase" }}>LIVE GLOBE</span>
+          </div>
+          {[
+            { label: 'Locations mapped', value: '6' },
+            { label: 'Photos loaded', value: '47' },
+            { label: 'Years covered', value: '2017–2024' },
+          ].map((row) => (
+            <div key={row.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "rgba(226,216,245,0.4)" }}>{row.label}</span>
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#ffffff", fontWeight: 700 }}>{row.value}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Top-right floating panel — DEMO MEMORIES */}
+        <div className="hero-floating-panel" style={{
+          position: "absolute",
+          top: 80,
+          right: 28,
+          pointerEvents: "auto",
+          background: "rgba(9,8,26,0.85)",
+          border: "1px solid var(--mc-border)",
+          borderRadius: 10,
+          padding: "14px 18px",
+          minWidth: 220,
+        }}>
+          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "rgba(226,216,245,0.45)", textTransform: "uppercase", display: "block", marginBottom: 12 }}>DEMO MEMORIES</span>
+          {[
+            { city: 'Lagos, 2024', detail: '97 photos', color: '#3DFFC0' },
+            { city: 'Tokyo, 2022', detail: '189 photos', color: '#C084FC' },
+            { city: 'NYC, 2023', detail: '521 photos', color: '#FCD34D' },
+            { city: 'London, 2021', detail: '213 photos', color: '#FF6B9D' },
+          ].map((row) => (
+            <div key={row.city} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+              <span style={{ width: 6, height: 6, borderRadius: "50%", background: row.color, display: "inline-block", flexShrink: 0 }} />
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#ffffff" }}>{row.city}</span>
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "rgba(226,216,245,0.4)", marginLeft: "auto" }}>{row.detail}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Centre hero text */}
+        <div style={{ textAlign: "center", pointerEvents: "auto", maxWidth: 600 }}>
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 5, color: "#C084FC", marginBottom: 20 }}>
             MEMORIES WORTH EXPLORING
           </p>
           <h1 className="hero-headline" style={{
             fontFamily: "'Bebas Neue', sans-serif",
-            fontSize: "clamp(42px, 12vw, 88px)",
+            fontSize: "clamp(52px, 7vw, 88px)",
+            letterSpacing: 3,
+            lineHeight: 1,
+            color: "#ffffff",
+            marginBottom: 0,
+          }}>
+            EXPLORE YOUR LIFE
+          </h1>
+          <h1 className="hero-headline" style={{
+            fontFamily: "'Bebas Neue', sans-serif",
+            fontSize: "clamp(52px, 7vw, 88px)",
             letterSpacing: 3,
             lineHeight: 1,
             marginBottom: 24,
-            background: "linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0.6) 100%)",
+            background: "linear-gradient(90deg, #C084FC, #5BA8FF)",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
           }}>
-            EXPLORE YOUR<br />LIFE IN 3D
+            IN 3D
           </h1>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, lineHeight: 2, color: "rgba(226,216,245,0.6)", maxWidth: 440, marginBottom: 36 }}>
-            Not just travel. Every place you've lived, eaten, loved, or been — organised into a world you can navigate.
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, lineHeight: 2, color: "rgba(226,216,245,0.5)", maxWidth: 480, margin: "0 auto" }}>
+            Not just travel. Every place you've lived, eaten, loved, or been.
           </p>
-          <div style={{ display: "flex", gap: 14 }}>
-            <Link to="/build" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "#C084FC", color: "#07060F", padding: "14px 32px", borderRadius: 20, border: "none", textDecoration: "none", cursor: "pointer" }}>
-              UPLOAD YOUR PHOTOS →
-            </Link>
-            <a href="#demo" onClick={(e) => { e.preventDefault(); document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' }); }} style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "transparent", color: "#C084FC", padding: "14px 32px", borderRadius: 20, border: "1px solid rgba(192,132,252,0.3)", textDecoration: "none", cursor: "pointer" }}>
-              EXPLORE LAGOS DEMO
-            </a>
-          </div>
+        </div>
+
+        {/* Bottom option cards */}
+        <div className="hero-option-cards" style={{
+          position: "absolute",
+          bottom: 40,
+          left: 28,
+          right: 28,
+          pointerEvents: "auto",
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          gap: 12,
+          maxWidth: 960,
+          margin: "0 auto",
+        }}>
+          {[
+            { label: 'OPTION A', icon: '👁️', title: 'Explore Demo', sub: 'Spin the globe. Click any city.', color: '#3DFFC0', action: 'demo' as const },
+            { label: 'OPTION B', icon: '🔗', title: 'Connect Google Photos', sub: 'One-click. Your photos load automatically.', color: '#5BA8FF', action: 'disabled' as const },
+            { label: 'OPTION C', icon: '📤', title: 'Upload Photos', sub: 'Drag & drop a folder. GPS extracted automatically.', color: '#C084FC', action: 'build' as const },
+            { label: 'OPTION D', icon: '🔗', title: 'Open Shared Story', sub: 'Got a MemoryCube link? Open it here.', color: '#FCD34D', action: 'share' as const },
+          ].map((card) => (
+            <div
+              key={card.label}
+              onClick={() => {
+                if (card.action === 'demo') document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
+                if (card.action === 'build') window.location.href = '/build';
+                if (card.action === 'share') setShowShareInput(!showShareInput);
+              }}
+              style={{
+                background: "rgba(9,8,26,0.85)",
+                border: "1px solid var(--mc-border)",
+                borderRadius: 12,
+                padding: 20,
+                cursor: card.action === 'disabled' ? 'default' : 'pointer',
+                opacity: card.action === 'disabled' ? 0.6 : 1,
+                position: "relative",
+              }}
+            >
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 2, color: "rgba(226,216,245,0.45)", textTransform: "uppercase", display: "block", marginBottom: 8 }}>{card.label}</span>
+              <span style={{ fontSize: 24, display: "block", marginBottom: 8 }}>{card.icon}</span>
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, fontWeight: 700, color: card.color, display: "block", marginBottom: 4 }}>{card.title}</span>
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "rgba(226,216,245,0.45)", lineHeight: 1.6 }}>{card.sub}</span>
+              {card.action === 'disabled' && (
+                <span style={{
+                  position: "absolute",
+                  top: 12,
+                  right: 12,
+                  fontFamily: "'Space Mono', monospace",
+                  fontSize: 7,
+                  letterSpacing: 1,
+                  color: "rgba(226,216,245,0.3)",
+                  background: "rgba(255,255,255,0.05)",
+                  padding: "3px 8px",
+                  borderRadius: 8,
+                  border: "1px solid var(--mc-border)",
+                }}>
+                  COMING SOON
+                </span>
+              )}
+              {card.action === 'share' && showShareInput && (
+                <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 10 }}>
+                  <input
+                    type="text"
+                    placeholder="Paste link..."
+                    value={shareUrl}
+                    onChange={(e) => setShareUrl(e.target.value)}
+                    style={{
+                      width: "100%",
+                      fontFamily: "'Space Mono', monospace",
+                      fontSize: 9,
+                      background: "rgba(255,255,255,0.05)",
+                      border: "1px solid var(--mc-border)",
+                      borderRadius: 8,
+                      padding: "8px 10px",
+                      color: "var(--mc-text)",
+                      outline: "none",
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </section>
 
