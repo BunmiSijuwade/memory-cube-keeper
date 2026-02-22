@@ -230,12 +230,18 @@ body::before {
     border-radius: 0 0 12px 12px !important;
   }
   .cluster-switcher {
-    flex-wrap: wrap !important;
-    justify-content: center;
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start;
+    padding: 0 24px;
+    scrollbar-width: none;
     gap: 8px !important;
   }
+  .cluster-switcher::-webkit-scrollbar {
+    display: none;
+  }
   .hero-headline {
-    font-size: clamp(42px, 12vw, 88px) !important;
+    font-size: 48px !important;
   }
   .hero-option-cards {
     grid-template-columns: repeat(2, 1fr) !important;
@@ -257,6 +263,95 @@ body::before {
   .hud-pill {
     font-size: 9px !important;
     padding: 5px 10px !important;
+  }
+
+  /* FIX 1 — Hero section */
+  .hero-content {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    padding: 80px 24px 24px;
+    max-width: 100%;
+    background: linear-gradient(180deg, rgba(4,3,12,0.9) 60%, transparent);
+  }
+  .hero-ctas {
+    flex-direction: column;
+  }
+  .hero-ctas button {
+    width: 100%;
+  }
+  .hero-canvas, #hero-canvas {
+    position: absolute !important;
+    width: 100% !important;
+    height: 100% !important;
+    top: 0;
+    left: 0;
+    opacity: 0.4;
+  }
+
+  /* FIX 2 — Stats bar */
+  .stats-bar {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    padding: 20px 24px !important;
+  }
+  .stats-divider {
+    display: none;
+  }
+  .demo-memories-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* FIX 3 — Demo section */
+  .demo-app {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+  }
+  .demo-left {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    height: 100px !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--mc-border);
+    scrollbar-width: none;
+  }
+  .demo-left::-webkit-scrollbar {
+    display: none;
+  }
+  .face-row {
+    flex-direction: column;
+    min-width: 80px;
+    border-left: none !important;
+    border-bottom: 2px solid transparent;
+    padding: 8px;
+    align-items: center;
+    text-align: center;
+  }
+  .face-row.active {
+    border-bottom-color: var(--active-color, #C084FC);
+  }
+  .demo-centre {
+    height: 320px !important;
+    min-height: 320px !important;
+  }
+  .demo-right {
+    height: auto !important;
+    max-height: 400px;
+    border-left: none !important;
+    border-top: 1px solid var(--mc-border);
+  }
+
+  /* FIX 4 — Demo heading */
+  .demo-heading {
+    font-size: clamp(32px, 8vw, 52px) !important;
+    padding: 0 24px;
+  }
+  .demo-sub {
+    padding: 0 24px;
+    font-size: 10px !important;
   }
 }
 
