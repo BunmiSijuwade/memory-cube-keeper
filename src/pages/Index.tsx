@@ -215,6 +215,26 @@ function createCubeScene(
    ══════════════════════════════════════════════════ */
 const BackgroundCube: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sessionStorage.getItem('mc_drag_hint_shown')) {
+      sessionStorage.setItem('mc_drag_hint_shown', '1');
+      const el = hintRef.current;
+      if (el) {
+        el.style.opacity = '0';
+        el.style.display = 'flex';
+        requestAnimationFrame(() => { el.style.transition = 'opacity 0.5s ease'; el.style.opacity = '1'; });
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.8s ease';
+          el.style.opacity = '0';
+          setTimeout(() => { el.style.display = 'none'; }, 800);
+        }, 4000);
+      }
+    } else {
+      if (hintRef.current) hintRef.current.style.display = 'none';
+    }
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -255,7 +275,10 @@ const BackgroundCube: React.FC = () => {
       if (!isDragging) {
         velX *= 0.93; velY *= 0.93;
         cubeG.rotation.x += velX;
-        cubeG.rotation.y += velY + 0.003;
+        cubeG.rotation.y += velY;
+        const t = clock.t;
+        cubeG.rotation.y += 0.004 + Math.sin(t * 0.3) * 0.002;
+        cubeG.rotation.x += Math.sin(t * 0.2) * 0.001;
       }
       pl.position.set(Math.sin(clock.t * 0.35) * 5, Math.cos(clock.t * 0.28) * 4, 3);
       renderer.render(scene, camera);
@@ -283,10 +306,37 @@ const BackgroundCube: React.FC = () => {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      style={{ position: "fixed", inset: 0, zIndex: 1, display: "block" }}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        style={{ position: "fixed", inset: 0, zIndex: 1, display: "block" }}
+      />
+      <div
+        ref={hintRef}
+        style={{
+          position: "fixed",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          zIndex: 15,
+          pointerEvents: "none",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 64,
+          height: 64,
+          borderRadius: "50%",
+          background: "rgba(192,132,252,0.15)",
+          border: "1px solid rgba(192,132,252,0.3)",
+          backdropFilter: "blur(8px)",
+          WebkitBackdropFilter: "blur(8px)",
+        }}
+      >
+        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, color: "#C084FC", lineHeight: 1 }}>↔</span>
+        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 2, color: "#C084FC" }}>DRAG</span>
+      </div>
+    </>
   );
 };
 
@@ -787,12 +837,12 @@ const Index: React.FC = () => {
             Not just travel. Every place you've lived, eaten, loved, or been — organised into a world you can navigate.
           </p>
           <div style={{ display: "flex", gap: 14 }}>
-            <Link to="/build" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "var(--mc-accent)", color: "#07060F", padding: "12px 24px", borderRadius: 24, border: "none", textDecoration: "none", cursor: "pointer" }}>
-              CONNECT GOOGLE PHOTOS
+            <Link to="/build" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "#C084FC", color: "#07060F", padding: "14px 32px", borderRadius: 20, border: "none", textDecoration: "none", cursor: "pointer" }}>
+              UPLOAD YOUR PHOTOS →
             </Link>
-            <Link to="/build" style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "transparent", color: "var(--mc-accent)", padding: "12px 24px", borderRadius: 24, border: "1px solid rgba(192,132,252,0.4)", textDecoration: "none", cursor: "pointer" }}>
-              UPLOAD PHOTOS
-            </Link>
+            <a href="#demo" onClick={(e) => { e.preventDefault(); document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' }); }} style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 2, fontWeight: 700, textTransform: "uppercase", background: "transparent", color: "#C084FC", padding: "14px 32px", borderRadius: 20, border: "1px solid rgba(192,132,252,0.3)", textDecoration: "none", cursor: "pointer" }}>
+              EXPLORE LAGOS DEMO
+            </a>
           </div>
         </div>
       </section>
