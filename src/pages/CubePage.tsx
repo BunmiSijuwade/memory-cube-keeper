@@ -9,6 +9,7 @@ import { Share2 } from "lucide-react";
 import ShareModal from "@/components/ShareModal";
 import Lightbox, { LightboxPhoto } from "@/components/Lightbox";
 import PermissionBadge from "@/components/PermissionBadge";
+import NavBar from "@/components/NavBar";
 
 /* ── Palette mapping ── */
 const PALETTE_MAP: PaletteKey[] = ["urban", "nature", "night", "people", "travel", "cafe"];
@@ -726,78 +727,55 @@ const CubePage: React.FC = () => {
       />
 
       {/* ── TOPBAR ── */}
-      <header
-        className="mc-panel fixed top-0 left-0 right-0 flex items-center justify-between px-5"
-        style={{ height: 50, zIndex: 100, borderBottom: "1px solid var(--mc-border)" }}
-      >
-        <span className="font-logo cursor-pointer" style={{ fontSize: 15 }} onClick={() => navigate("/")}>MemoryCube</span>
-
-        {/* Breadcrumb */}
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(226,216,245,0.45)" }}>
-          {breadcrumbSegments.map((seg, i) => {
-            const isLast = i === breadcrumbSegments.length - 1;
-            return (
-              <React.Fragment key={i}>
-                {i > 0 && <span style={{ color: "var(--mc-muted)", margin: "0 6px" }}>›</span>}
-                <span
-                  onClick={seg.onClick}
-                  style={{
-                    color: isLast && depth > 0 ? "var(--mc-accent)" : "var(--mc-muted)",
-                    cursor: seg.onClick ? "pointer" : "default",
-                    textDecoration: seg.onClick ? "none" : "none",
-                  }}
-                  onMouseEnter={(e) => { if (seg.onClick) e.currentTarget.style.color = "var(--mc-accent)"; }}
-                  onMouseLeave={(e) => { if (seg.onClick) e.currentTarget.style.color = "var(--mc-muted)"; }}
-                >
-                  {seg.label}
-                </span>
-              </React.Fragment>
-            );
-          })}
-        </div>
-
-        {/* Right actions */}
-        <div className="flex items-center gap-3">
-          {depth > 0 && (
+      <NavBar
+        showBack
+        center={
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(226,216,245,0.45)" }}>
+            {breadcrumbSegments.map((seg, i) => {
+              const isLast = i === breadcrumbSegments.length - 1;
+              return (
+                <React.Fragment key={i}>
+                  {i > 0 && <span style={{ color: "var(--mc-muted)", margin: "0 6px" }}>›</span>}
+                  <span
+                    onClick={seg.onClick}
+                    style={{
+                      color: isLast && depth > 0 ? "var(--mc-accent)" : "var(--mc-muted)",
+                      cursor: seg.onClick ? "pointer" : "default",
+                    }}
+                    onMouseEnter={(e) => { if (seg.onClick) e.currentTarget.style.color = "var(--mc-accent)"; }}
+                    onMouseLeave={(e) => { if (seg.onClick) e.currentTarget.style.color = "var(--mc-muted)"; }}
+                  >
+                    {seg.label}
+                  </span>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        }
+        rightExtra={
+          <div className="flex items-center gap-3">
+            {depth > 0 && (
+              <button onClick={drillOut} className="mc-btn-primary" style={{ padding: "4px 12px", fontSize: 9 }}>
+                ← BACK
+              </button>
+            )}
             <button
-              onClick={drillOut}
-              className="mc-btn-primary"
-              style={{ padding: "4px 12px", fontSize: 9 }}
+              onClick={() => setShareOpen(true)}
+              style={{
+                background: "none",
+                border: "1px solid var(--mc-border)",
+                borderRadius: 8,
+                padding: 6,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+              }}
             >
-              ← BACK
+              <Share2 size={14} style={{ color: "var(--mc-muted)" }} />
             </button>
-          )}
-          <PermissionBadge role="owner" />
-          <button
-            onClick={() => setShareOpen(true)}
-            style={{
-              background: "none",
-              border: "1px solid var(--mc-border)",
-              borderRadius: 8,
-              padding: 6,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <Share2 size={14} style={{ color: "var(--mc-muted)" }} />
-          </button>
-          <button
-            onClick={() => setShareOpen(true)}
-            style={{
-              background: "none",
-              border: "1px solid var(--mc-border)",
-              borderRadius: 8,
-              padding: 6,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <Share2 size={14} style={{ color: "var(--mc-muted)" }} />
-          </button>
-        </div>
-      </header>
+          </div>
+        }
+      />
 
       {/* ── CLUSTER MODE BAR (depth 0 only) ── */}
       {depth === 0 && (

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import NavBar from "@/components/NavBar";
 
 /* ── Face type ── */
 type FaceData = { name: string; emoji: string; accentColour: string; colorBg: string; sub: string; count: number; photos?: string[]; subLabels?: string[] };
@@ -1140,72 +1141,7 @@ const Index: React.FC = () => {
     <div style={{ background: "var(--mc-bg)", minHeight: "100vh" }}>
       <BackgroundCanvas mode={'cube'} />
 
-      {/* ── TOPNAV ── */}
-      <header
-        className="mc-panel"
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 56,
-          zIndex: 100,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 28px",
-          borderBottom: "1px solid var(--mc-border)",
-        }}
-      >
-        <span className="font-logo" style={{ fontSize: 17 }}>MemoryCube</span>
-
-
-        <div className="topnav-links" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {user && (
-            <button onClick={() => navigate("/dashboard")} style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 9,
-              letterSpacing: 1,
-              padding: "8px 18px",
-              borderRadius: 20,
-              border: "1px solid var(--mc-border)",
-              background: "transparent",
-              color: "var(--mc-text)",
-              cursor: "pointer",
-            }}>
-              MY CUBES
-            </button>
-          )}
-          <button onClick={user ? () => navigate("/dashboard") : handleSignIn} style={{
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 9,
-            letterSpacing: 1,
-            padding: "8px 18px",
-            borderRadius: 20,
-            border: "1px solid var(--mc-border)",
-            background: "transparent",
-            color: "var(--mc-text)",
-            cursor: "pointer",
-          }}>
-            {user ? "SIGNED IN" : "SIGN IN"}
-          </button>
-          <button onClick={handleGetStarted} style={{
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 9,
-            letterSpacing: 2,
-            fontWeight: 700,
-            textTransform: "uppercase",
-            background: "#C084FC",
-            color: "#07060F",
-            padding: "8px 20px",
-            borderRadius: 20,
-            border: "none",
-            cursor: "pointer",
-          }}>
-            GET STARTED
-          </button>
-        </div>
-      </header>
+      <NavBar />
 
       {/* ── HERO SECTION ── */}
       <section style={{ position: "relative", zIndex: 10, minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>
