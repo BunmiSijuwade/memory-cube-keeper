@@ -22,6 +22,16 @@ const CLUSTER_MODES = [
   { key: "people", emoji: "👥", label: "PEOPLE", accent: "#3DFFC0" },
 ] as const;
 
+/* ── Demo faces fallback ── */
+const DEMO_FACES: CubeFace[] = [
+  { id: "demo-1", name: "SHINJUKU",  emoji: "🏙️", accentColour: "#C084FC", position: 0, photoUrls: [] },
+  { id: "demo-2", name: "ASAKUSA",   emoji: "⛩️", accentColour: "#FF7A3D", position: 1, photoUrls: [] },
+  { id: "demo-3", name: "SHIBUYA",   emoji: "🚦", accentColour: "#5BA8FF", position: 2, photoUrls: [] },
+  { id: "demo-4", name: "YANAKA",    emoji: "🐱", accentColour: "#3DFFC0", position: 3, photoUrls: [] },
+  { id: "demo-5", name: "AKIHABARA", emoji: "🎮", accentColour: "#FCD34D", position: 4, photoUrls: [] },
+  { id: "demo-6", name: "HAMARIKYU", emoji: "🌸", accentColour: "#FF6B9D", position: 5, photoUrls: [] },
+];
+
 /* ── Drill-in scale frames ── */
 const SCALE_FRAMES = [1.0, 1.28, 1.62, 1.95, 2.22, 2.42, 2.54, 2.60];
 const REVERSE_FRAMES = [...SCALE_FRAMES].reverse();
@@ -44,7 +54,8 @@ function generateSubFaces(parentFace: CubeFace): CubeFace[] {
 }
 
 const CubePage: React.FC = () => {
-  const { faces } = useCube();
+  const { faces: ctxFaces } = useCube();
+  const faces = ctxFaces.length > 0 ? ctxFaces : DEMO_FACES;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selectedFace, setSelectedFace] = useState<CubeFace | null>(null);
   const faceMeshesRef = useRef<THREE.Mesh[]>([]);
@@ -78,34 +89,81 @@ const CubePage: React.FC = () => {
 
   /* ── Generate textures for faces ── */
   const generateFaceTexture = useCallback((face: CubeFace, index: number): THREE.Texture => {
-    const artCanvas = document.createElement("canvas");
-    artCanvas.width = 512;
-    artCanvas.height = 512;
+    const SZ = 512;
+    const cv = document.createElement("canvas");
+    cv.width = SZ; cv.height = SZ;
+    const ctx = cv.getContext("2d")!;
 
-    if (face.photoUrls.length > 0) {
-      paintArt(artCanvas, index * 137 + 42, PALETTE_MAP[index % PALETTE_MAP.length]);
-      const ctx = artCanvas.getContext("2d")!;
-      ctx.fillStyle = "rgba(4,3,12,0.5)";
-      ctx.fillRect(0, artCanvas.height - 80, artCanvas.width, 80);
-      ctx.font = "bold 24px 'Space Mono', monospace";
-      ctx.fillStyle = "#E2D8F5";
-      ctx.textAlign = "center";
-      ctx.fillText(face.emoji + " " + face.name, artCanvas.width / 2, artCanvas.height - 40);
-    } else {
-      paintArt(artCanvas, index * 137 + 42, PALETTE_MAP[index % PALETTE_MAP.length]);
-      const ctx = artCanvas.getContext("2d")!;
-      ctx.font = "bold 28px 'Space Mono', monospace";
-      ctx.fillStyle = face.accentColour;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(face.emoji, artCanvas.width / 2, artCanvas.height / 2 - 20);
-      ctx.font = "bold 18px 'Space Mono', monospace";
-      ctx.fillStyle = "#E2D8F5";
-      ctx.fillText(face.name, artCanvas.width / 2, artCanvas.height / 2 + 20);
+    // Background gradient using art engine
+    paintArt(cv, index * 137 + 42, PALETTE_MAP[index % PALETTE_MAP.length]);
+
+    // Darken for readability
+    ctx.fillStyle = "rgba(4,3,12,0.55)";
+    ctx.fillRect(0, 0, SZ, SZ);
+
+    // 3x3 grid
+    const cellW = SZ / 3, cellH = SZ / 3;
+    let photoIdx = 0;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        const x = col * cellW, y = row * cellH;
+        if (row === 1 && col === 1) {
+          // Centre label cell
+          ctx.fillStyle = "rgba(0,0,0,0.75)";
+          ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
+          ctx.strokeStyle = face.accentColour + "66";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 2, y + 2, cellW - 4, cellH - 4);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "28px serif";
+          ctx.fillText(face.emoji || "✦", x + cellW / 2, y + cellH / 2 - 10);
+          ctx.fillStyle = face.accentColour;
+          ctx.font = 'bold 14px "Bebas Neue", sans-serif';
+          ctx.fillText(face.name, x + cellW / 2, y + cellH / 2 + 14);
+          ctx.fillStyle = "rgba(255,255,255,0.35)";
+          ctx.font = "9px monospace";
+          ctx.fillText((face.photoUrls.length || 0) + " PHOTOS", x + cellW / 2, y + cellH / 2 + 26);
+        } else {
+          // Photo or art placeholder cell
+          if (face.photoUrls[photoIdx]) {
+            // Will be loaded async
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            const px = x, py = y, cw = cellW, ch = cellH;
+            img.onload = () => {
+              ctx.save();
+              ctx.beginPath();
+              ctx.roundRect(px + 2, py + 2, cw - 4, ch - 4, 5);
+              ctx.clip();
+              ctx.drawImage(img, px + 2, py + 2, cw - 4, ch - 4);
+              ctx.restore();
+              texture.needsUpdate = true;
+            };
+            img.src = face.photoUrls[photoIdx];
+            photoIdx++;
+          } else {
+            // Art placeholder gradient
+            const artG = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
+            artG.addColorStop(0, "#09081A");
+            artG.addColorStop(1, face.accentColour + "33");
+            ctx.fillStyle = artG;
+            ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
+          }
+          // Cell border
+          ctx.strokeStyle = face.accentColour + "20";
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(x + 2, y + 2, cellW - 4, cellH - 4);
+        }
+      }
     }
 
-    const texture = new THREE.CanvasTexture(artCanvas);
-    texture.needsUpdate = true;
+    // Outer border glow
+    ctx.strokeStyle = face.accentColour + "44";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(2, 2, SZ - 4, SZ - 4);
+
+    const texture = new THREE.CanvasTexture(cv);
     return texture;
   }, []);
 
