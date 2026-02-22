@@ -521,6 +521,7 @@ const DemoCube: React.FC = () => {
   return (
     <>
       {/* ── Cluster switcher pills ── */}
+      <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "#C084FC", marginBottom: 12, display: "block", textAlign: "center" }}>CHOOSE A LENS →</p>
       <div className="cluster-switcher" style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32, flexWrap: "wrap" }}>
         {CLUSTER_PILLS.map((p) => {
           const isActive = activeCluster === p.key;
@@ -733,7 +734,7 @@ const DemoCube: React.FC = () => {
           <p style={{
             fontFamily: "'Space Mono', monospace",
             fontSize: 9,
-            color: "var(--mc-muted)",
+            color: "rgba(226,216,245,0.45)",
             lineHeight: 1.6,
             marginBottom: 20,
           }}>
@@ -907,7 +908,7 @@ const Index: React.FC = () => {
           }}>
             EXPLORE YOUR<br />LIFE IN 3D
           </h1>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, lineHeight: 2, color: "var(--mc-muted)", maxWidth: 440, marginBottom: 36 }}>
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, lineHeight: 2, color: "rgba(226,216,245,0.6)", maxWidth: 440, marginBottom: 36 }}>
             Not just travel. Every place you've lived, eaten, loved, or been — organised into a world you can navigate.
           </p>
           <div style={{ display: "flex", gap: 14 }}>
@@ -941,7 +942,7 @@ const Index: React.FC = () => {
               <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, letterSpacing: 2, color: "var(--mc-text)", marginBottom: 10 }}>
                 {step.title}
               </h3>
-              <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, lineHeight: 1.8, color: "var(--mc-muted)" }}>
+              <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, lineHeight: 1.8, color: "rgba(226,216,245,0.55)" }}>
                 {step.desc}
               </p>
             </div>
@@ -971,8 +972,8 @@ const Index: React.FC = () => {
           }}>
             ONE CITY. SIX LENSES.
           </h2>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "var(--mc-muted)" }}>
-            Switch the lens — same memories, completely different cube.
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: "rgba(226,216,245,0.55)", lineHeight: 2, maxWidth: 560, margin: "0 auto", textAlign: "center" }}>
+            Lagos seen through six different frames — neighbourhood, mood, food, time of day, and people. Switch the lens and the cube completely reorganises.
           </p>
         </div>
 
@@ -991,7 +992,7 @@ const Index: React.FC = () => {
       {/* ── FOOTER ── */}
       <footer style={{ position: "relative", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 7vw", borderTop: "1px solid var(--mc-border)", background: "#04030C" }}>
         <span className="font-logo" style={{ fontSize: 14 }}>MemoryCube</span>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 2, color: "var(--mc-muted)" }}>
+        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 2, color: "rgba(226,216,245,0.35)" }}>
           BUILT FOR VIBE CODING GAMES 2026
         </span>
       </footer>
