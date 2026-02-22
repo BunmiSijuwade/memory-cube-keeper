@@ -361,12 +361,18 @@ function createCubeScene(
     return m;
   });
 
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.22 });
-  cubeG.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SZ, SZ, SZ)), edgeMat));
+  // Per-face coloured edges
+  const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(SZ, SZ, SZ));
+  const avgHex = faces.length > 0 ? parseInt(faces[0].accentColour.replace('#',''), 16) : 0xc084fc;
+  const edgeMat = new THREE.LineBasicMaterial({ color: avgHex, transparent: true, opacity: 0.22 });
+  cubeG.add(new THREE.LineSegments(edgeGeo, edgeMat));
 
+  // Corner dots with per-face accent cycling
   const dotGeo = new THREE.SphereGeometry(0.034, 6, 6);
-  ([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] as [number,number,number][]).forEach((p) => {
-    const d = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+  ([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] as [number,number,number][]).forEach((p, idx) => {
+    const faceForDot = faces[idx % faces.length];
+    const dotHex = parseInt(faceForDot.accentColour.replace('#',''), 16);
+    const d = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: dotHex }));
     d.position.set(p[0] * HL, p[1] * HL, p[2] * HL);
     cubeG.add(d);
   });
@@ -588,24 +594,33 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
           position: "fixed",
           top: "50%",
           left: "50%",
-          transform: "translate(-50%, -50%)",
           zIndex: 15,
           pointerEvents: "none",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          width: 64,
-          height: 64,
+          gap: 6,
+          animation: "hintFade 3s ease forwards",
+        }}
+      >
+        <div style={{
+          width: 56,
+          height: 56,
           borderRadius: "50%",
-          background: "rgba(192,132,252,0.15)",
+          background: "rgba(192,132,252,0.12)",
           border: "1px solid rgba(192,132,252,0.3)",
           backdropFilter: "blur(8px)",
           WebkitBackdropFilter: "blur(8px)",
-        }}
-      >
-        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, color: "#C084FC", lineHeight: 1 }}>↔</span>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 2, color: "#C084FC" }}>DRAG</span>
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}>
+          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, color: "#C084FC", lineHeight: 1 }}>↔</span>
+        </div>
+        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "#C084FC", textTransform: "uppercase" }}>
+          DRAG TO SPIN
+        </span>
       </div>
     </>
   );
