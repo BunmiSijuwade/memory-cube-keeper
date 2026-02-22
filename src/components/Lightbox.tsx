@@ -2,8 +2,6 @@ import React, { useEffect, useCallback } from "react";
 
 export interface LightboxPhoto {
   url: string;
-  contributorName: string | null;
-  isOwner: boolean;
   takenAt: string | null;
   faceName: string;
 }
@@ -105,10 +103,10 @@ const Lightbox: React.FC<Props> = ({ photos, index, onClose, onNavigate }) => {
           className="font-logo"
           style={{
             fontSize: 14,
-            color: photo.isOwner ? "var(--mc-accent)" : "var(--mc-green)",
+            color: "var(--mc-accent)",
           }}
         >
-          {photo.contributorName || "Unknown"}
+          {photo.faceName}
         </span>
         {photo.takenAt && (
           <span

@@ -9,8 +9,6 @@ import { Share2 } from "lucide-react";
 import ShareModal from "@/components/ShareModal";
 import Lightbox, { LightboxPhoto } from "@/components/Lightbox";
 import PermissionBadge from "@/components/PermissionBadge";
-import ContributorBanner from "@/components/ContributorBanner";
-import ContributorsPanel from "@/components/ContributorsPanel";
 
 /* ── Palette mapping ── */
 const PALETTE_MAP: PaletteKey[] = ["urban", "nature", "night", "people", "travel", "cafe"];
@@ -120,15 +118,9 @@ const CubePage: React.FC = () => {
   const [shareOpen, setShareOpen] = useState(false);
   const [cubeOpacity, setCubeOpacity] = useState(1);
 
-  /* New state for lightbox, contributors panel, role */
+  /* New state for lightbox */
   const [lightboxPhotos, setLightboxPhotos] = useState<LightboxPhoto[]>([]);
   const [lightboxIdx, setLightboxIdx] = useState(-1);
-  const [userRole] = useState<"owner" | "contributor" | "viewer">("owner");
-  const [contributorsPanelOpen, setContributorsPanelOpen] = useState(false);
-  const [contributors, setContributors] = useState<{ id: string; name: string; photoCount: number }[]>([
-    { id: "1", name: "Alice Chen", photoCount: 12 },
-    { id: "2", name: "Bob Kim", photoCount: 8 },
-  ]);
 
   /* Story panel state */
   const [storyOpen, setStoryOpen] = useState(false);
@@ -775,7 +767,7 @@ const CubePage: React.FC = () => {
               ← BACK
             </button>
           )}
-          <PermissionBadge role={userRole} />
+          <PermissionBadge role="owner" />
           <button
             onClick={() => setShareOpen(true)}
             style={{
@@ -943,10 +935,8 @@ const CubePage: React.FC = () => {
                     key={i}
                     onClick={() => {
                       if (!url) return;
-                      const lbPhotos: LightboxPhoto[] = activeFace.photoUrls.map((u, j) => ({
+                       const lbPhotos: LightboxPhoto[] = activeFace.photoUrls.map((u, j) => ({
                         url: u,
-                        contributorName: j % 3 === 0 ? "Contributor" : "Owner",
-                        isOwner: j % 3 !== 0,
                         takenAt: new Date().toISOString(),
                         faceName: activeFace.name,
                       }));
@@ -1002,24 +992,6 @@ const CubePage: React.FC = () => {
               {activeFace.photoUrls.length} photos in this face
             </p>
 
-            {/* Owner moderation link */}
-            {userRole === "owner" && contributors.length > 0 && (
-              <button
-                onClick={() => setContributorsPanelOpen(true)}
-                style={{
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: 9,
-                  color: "var(--mc-green)",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  marginTop: 8,
-                  padding: 0,
-                }}
-              >
-                {contributors.length} contributors →
-              </button>
-            )}
           </>
         ) : (
           <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "rgba(226,216,245,0.5)" }}>
@@ -1151,10 +1123,6 @@ const CubePage: React.FC = () => {
         )}
       </div>
 
-      {/* ── Contributor Banner (non-owners) ── */}
-      {userRole !== "owner" && contributors.length > 0 && (
-        <ContributorBanner ownerName="Event Owner" contributors={contributors} />
-      )}
 
       {/* ── HUD HINTS ── */}
       <div
@@ -1190,20 +1158,6 @@ const CubePage: React.FC = () => {
         />
       )}
 
-      {/* ── CONTRIBUTORS PANEL (owner moderation) ── */}
-      {contributorsPanelOpen && (
-        <ContributorsPanel
-          eventId=""
-          contributors={contributors}
-          onRemoved={() => {
-            // Refresh contributors — in real app refetch from DB
-            setContributors((prev) => prev);
-            setContributorsPanelOpen(false);
-          }}
-          onClose={() => setContributorsPanelOpen(false)}
-        />
-      )}
-
       {/* ── SHARE MODAL ── */}
       {shareOpen && (
         <ShareModal
@@ -1211,10 +1165,6 @@ const CubePage: React.FC = () => {
           eventName={activeFace?.name || "My Cube"}
           shareToken="demo-token"
           contributeEnabled={true}
-          contributors={[
-            { name: "Alice Chen", photoCount: 12 },
-            { name: "Bob Kim", photoCount: 8 },
-          ]}
           onClose={() => setShareOpen(false)}
         />
       )}

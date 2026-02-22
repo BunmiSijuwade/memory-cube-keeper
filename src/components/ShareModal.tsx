@@ -2,25 +2,12 @@ import React, { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { X } from "lucide-react";
 
-interface Contributor {
-  name: string;
-  photoCount: number;
-}
-
 interface ShareModalProps {
   eventId: string;
   eventName: string;
   shareToken: string;
   contributeEnabled: boolean;
-  contributors: Contributor[];
   onClose: () => void;
-}
-
-function hashColor(name: string): string {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
-  const hues = ["#C084FC", "#3DFFC0", "#5BA8FF", "#FF6B9D", "#FCD34D", "#FF7A3D"];
-  return hues[Math.abs(h) % hues.length];
 }
 
 const ShareModal: React.FC<ShareModalProps> = ({
@@ -28,14 +15,12 @@ const ShareModal: React.FC<ShareModalProps> = ({
   eventName,
   shareToken,
   contributeEnabled: initialContribute,
-  contributors,
   onClose,
 }) => {
   const [contribute, setContribute] = useState(initialContribute);
   const [copied, setCopied] = useState(false);
 
   const shareUrl = `${window.location.origin}/event/${shareToken}`;
-  const totalPhotos = contributors.reduce((s, c) => s + c.photoCount, 0);
 
   const copyUrl = useCallback(() => {
     navigator.clipboard.writeText(shareUrl);
@@ -277,67 +262,6 @@ const ShareModal: React.FC<ShareModalProps> = ({
             </button>
           </div>
         </div>
-
-        {/* Contributor row */}
-        {contributors.length > 0 && (
-          <div
-            className="flex items-center justify-between"
-            style={{
-              background: "rgba(61,255,192,0.05)",
-              border: "1px solid rgba(61,255,192,0.12)",
-              borderRadius: 8,
-              padding: "10px 14px",
-              marginBottom: 16,
-            }}
-          >
-            {/* Stacked avatars */}
-            <div className="flex" style={{ marginRight: 10 }}>
-              {contributors.slice(0, 5).map((c, i) => {
-                const bg = hashColor(c.name);
-                const initials = c.name
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")
-                  .toUpperCase()
-                  .slice(0, 2);
-                return (
-                  <div
-                    key={i}
-                    style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: "50%",
-                      background: bg,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontFamily: "'Space Mono', monospace",
-                      fontSize: 7,
-                      fontWeight: 700,
-                      color: "#07060F",
-                      marginLeft: i > 0 ? -6 : 0,
-                      border: "2px solid #09081A",
-                      position: "relative",
-                      zIndex: 5 - i,
-                    }}
-                  >
-                    {initials}
-                  </div>
-                );
-              })}
-            </div>
-            <span
-              style={{
-                fontFamily: "'Space Mono', monospace",
-                fontSize: 8,
-                color: "var(--mc-green)",
-                letterSpacing: 1,
-              }}
-            >
-              {contributors.length} CONTRIBUTORS · {totalPhotos} PHOTOS ADDED
-            </span>
-          </div>
-        )}
 
         {/* Footnote */}
         <p
