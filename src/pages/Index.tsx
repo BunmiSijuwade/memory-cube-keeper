@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as THREE from "three";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 
 /* ── Face type ── */
 type FaceData = { name: string; emoji: string; accentColour: string; colorBg: string; sub: string; count: number; photos?: string[]; subLabels?: string[] };
@@ -1096,6 +1098,33 @@ const STEPS = [
 const Index: React.FC = () => {
   const [shareUrl, setShareUrl] = useState('');
   const [showShareInput, setShowShareInput] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleSignIn = async () => {
+    const { error } = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+    });
+    if (error) console.error("Sign-in error:", error);
+  };
+
+  const handleGetStarted = () => {
+    if (user) {
+      navigate("/build");
+    } else {
+      handleSignIn();
+    }
+  };
 
   return (
     <div style={{ background: "var(--mc-bg)", minHeight: "100vh" }}>
@@ -1122,7 +1151,7 @@ const Index: React.FC = () => {
 
 
         <div className="topnav-links" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button style={{
+          <button onClick={handleSignIn} style={{
             fontFamily: "'Space Mono', monospace",
             fontSize: 9,
             letterSpacing: 1,
@@ -1133,9 +1162,9 @@ const Index: React.FC = () => {
             color: "var(--mc-text)",
             cursor: "pointer",
           }}>
-            SIGN IN
+            {user ? "SIGNED IN" : "SIGN IN"}
           </button>
-          <Link to="/build" style={{
+          <button onClick={handleGetStarted} style={{
             fontFamily: "'Space Mono', monospace",
             fontSize: 9,
             letterSpacing: 2,
@@ -1146,11 +1175,10 @@ const Index: React.FC = () => {
             padding: "8px 20px",
             borderRadius: 20,
             border: "none",
-            textDecoration: "none",
             cursor: "pointer",
           }}>
             GET STARTED
-          </Link>
+          </button>
         </div>
       </header>
 
