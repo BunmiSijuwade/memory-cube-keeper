@@ -967,15 +967,15 @@ const DemoCube: React.FC = () => {
               const facePhotos = getPhotosForFace(face.name, activeCluster);
               const photoUrl = facePhotos[i];
               const variations = [
-                `linear-gradient(135deg, ${face.colorBg}, ${face.accentColour}28)`,
-                `linear-gradient(45deg, ${face.colorBg}, ${face.accentColour}18)`,
-                `radial-gradient(circle at 30% 40%, ${face.accentColour}30, ${face.colorBg})`,
-                `linear-gradient(180deg, ${face.colorBg}, ${face.accentColour}22)`,
-                `radial-gradient(circle at 70% 60%, ${face.accentColour}25, ${face.colorBg}CC)`,
-                `linear-gradient(225deg, ${face.colorBg}EE, ${face.accentColour}20)`,
-                `radial-gradient(circle at 50% 20%, ${face.accentColour}20, ${face.colorBg})`,
-                `linear-gradient(315deg, ${face.colorBg}, ${face.accentColour}15)`,
-                `radial-gradient(circle at 20% 80%, ${face.accentColour}28, ${face.colorBg}DD)`,
+                `linear-gradient(135deg, ${face.colorBg}, ${face.accentColour}30)`,
+                `linear-gradient(45deg, ${face.colorBg}, ${face.accentColour}20)`,
+                `radial-gradient(circle at 30% 40%, ${face.accentColour}35, ${face.colorBg})`,
+                `linear-gradient(180deg, ${face.colorBg}, ${face.accentColour}25)`,
+                `radial-gradient(circle at 70% 60%, ${face.accentColour}28, ${face.colorBg}CC)`,
+                `linear-gradient(225deg, ${face.colorBg}EE, ${face.accentColour}22)`,
+                `radial-gradient(circle at 50% 20%, ${face.accentColour}22, ${face.colorBg})`,
+                `linear-gradient(315deg, ${face.colorBg}, ${face.accentColour}18)`,
+                `radial-gradient(circle at 20% 80%, ${face.accentColour}30, ${face.colorBg}DD)`,
               ];
               return (
                 <div key={`${activeCluster}-${activeFace}-${i}`} style={{

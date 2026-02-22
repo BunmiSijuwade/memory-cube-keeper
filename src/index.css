@@ -274,3 +274,11 @@ body::before {
     right: 12px !important;
   }
 }
+
+.demo-right {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.demo-right::-webkit-scrollbar {
+  display: none;
+}
