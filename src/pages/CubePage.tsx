@@ -4,6 +4,7 @@ import { useCube, CubeFace } from "@/context/CubeContext";
 import { paintArt, PaletteKey } from "@/lib/artEngine";
 import { supabase } from "@/integrations/supabase/client";
 import { Share2 } from "lucide-react";
+import ShareModal from "@/components/ShareModal";
 
 /* ── Palette mapping ── */
 const PALETTE_MAP: PaletteKey[] = ["urban", "nature", "night", "people", "travel", "cafe"];
@@ -53,6 +54,7 @@ const CubePage: React.FC = () => {
   const [breadcrumb, setBreadcrumb] = useState<{ name: string; faces: CubeFace[] }[]>([]);
   const [currentFaces, setCurrentFaces] = useState<CubeFace[]>(faces);
   const [activeCluster, setActiveCluster] = useState("neighbourhood");
+  const [shareOpen, setShareOpen] = useState(false);
   const [cubeOpacity, setCubeOpacity] = useState(1);
 
   // Sync root faces from context
@@ -634,6 +636,7 @@ const CubePage: React.FC = () => {
             OWNER
           </div>
           <button
+            onClick={() => setShareOpen(true)}
             style={{
               background: "none",
               border: "1px solid var(--mc-border)",
@@ -827,6 +830,21 @@ const CubePage: React.FC = () => {
           </div>
         ))}
       </div>
+
+      {/* ── SHARE MODAL ── */}
+      {shareOpen && (
+        <ShareModal
+          eventId=""
+          eventName={activeFace?.name || "My Cube"}
+          shareToken="demo-token"
+          contributeEnabled={true}
+          contributors={[
+            { name: "Alice Chen", photoCount: 12 },
+            { name: "Bob Kim", photoCount: 8 },
+          ]}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
     </div>
   );
 };
