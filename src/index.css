@@ -180,3 +180,67 @@ body::before {
   display: inline-block;
   animation: stepBounce 0.6s ease-in-out infinite;
 }
+
+/* ── Mobile breakpoints ── */
+@media (max-width: 768px) {
+  .how-it-works-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+  .demo-layout {
+    flex-direction: column !important;
+    height: auto !important;
+  }
+  .demo-left-panel {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 200px;
+    overflow-y: auto;
+    border-right: none !important;
+    border-bottom: 1px solid var(--mc-border);
+    border-radius: 12px 12px 0 0 !important;
+  }
+  .demo-cube-container {
+    width: 100% !important;
+    height: 320px !important;
+    border-radius: 0 !important;
+  }
+  .demo-right-panel {
+    width: 100% !important;
+    height: auto !important;
+    border-left: none !important;
+    border-top: 1px solid var(--mc-border);
+    border-radius: 0 0 12px 12px !important;
+  }
+  .cluster-switcher {
+    flex-wrap: wrap !important;
+    justify-content: center;
+    gap: 8px !important;
+  }
+  .hero-headline {
+    font-size: clamp(42px, 12vw, 88px) !important;
+  }
+  .how-it-works-headline {
+    font-size: clamp(32px, 9vw, 58px) !important;
+  }
+  .topnav-links {
+    display: none !important;
+  }
+  .hud-pills {
+    gap: 4px !important;
+    bottom: 12px !important;
+  }
+  .hud-pill {
+    font-size: 6px !important;
+    padding: 4px 8px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-content {
+    padding: 0 5vw !important;
+  }
+  .demo-cube-container {
+    height: 260px !important;
+  }
+}
