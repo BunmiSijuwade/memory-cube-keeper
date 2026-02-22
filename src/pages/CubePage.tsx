@@ -5,6 +5,10 @@ import { paintArt, PaletteKey } from "@/lib/artEngine";
 import { supabase } from "@/integrations/supabase/client";
 import { Share2 } from "lucide-react";
 import ShareModal from "@/components/ShareModal";
+import Lightbox, { LightboxPhoto } from "@/components/Lightbox";
+import PermissionBadge from "@/components/PermissionBadge";
+import ContributorBanner from "@/components/ContributorBanner";
+import ContributorsPanel from "@/components/ContributorsPanel";
 
 /* ── Palette mapping ── */
 const PALETTE_MAP: PaletteKey[] = ["urban", "nature", "night", "people", "travel", "cafe"];
@@ -56,6 +60,16 @@ const CubePage: React.FC = () => {
   const [activeCluster, setActiveCluster] = useState("neighbourhood");
   const [shareOpen, setShareOpen] = useState(false);
   const [cubeOpacity, setCubeOpacity] = useState(1);
+
+  /* New state for lightbox, contributors panel, role */
+  const [lightboxPhotos, setLightboxPhotos] = useState<LightboxPhoto[]>([]);
+  const [lightboxIdx, setLightboxIdx] = useState(-1);
+  const [userRole] = useState<"owner" | "contributor" | "viewer">("owner");
+  const [contributorsPanelOpen, setContributorsPanelOpen] = useState(false);
+  const [contributors, setContributors] = useState<{ id: string; name: string; photoCount: number }[]>([
+    { id: "1", name: "Alice Chen", photoCount: 12 },
+    { id: "2", name: "Bob Kim", photoCount: 8 },
+  ]);
 
   // Sync root faces from context
   useEffect(() => {
@@ -269,14 +283,17 @@ const CubePage: React.FC = () => {
     tick();
   }, [depth, breadcrumb, rebuildTextures]);
 
-  /* ── ESC key handler ── */
+  /* ── ESC key handler — lightbox first, then drill out ── */
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && depth > 0) drillOut();
+      if (e.key === "Escape") {
+        if (lightboxIdx >= 0) { setLightboxIdx(-1); return; }
+        if (depth > 0) drillOut();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [depth, drillOut]);
+  }, [depth, drillOut, lightboxIdx]);
 
   /* ── Cluster mode switch ── */
   const switchCluster = useCallback((key: string) => {
@@ -621,20 +638,21 @@ const CubePage: React.FC = () => {
               ← BACK
             </button>
           )}
-          <div
+          <PermissionBadge role={userRole} />
+          <button
+            onClick={() => setShareOpen(true)}
             style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 7,
-              letterSpacing: 2,
-              color: "var(--mc-green)",
-              padding: "4px 10px",
-              borderRadius: 10,
-              border: "1px solid rgba(61,255,192,0.2)",
-              background: "var(--mc-green-dim)",
+              background: "none",
+              border: "1px solid var(--mc-border)",
+              borderRadius: 8,
+              padding: 6,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
             }}
           >
-            OWNER
-          </div>
+            <Share2 size={14} style={{ color: "var(--mc-muted)" }} />
+          </button>
           <button
             onClick={() => setShareOpen(true)}
             style={{
@@ -777,17 +795,41 @@ const CubePage: React.FC = () => {
             <div className="grid grid-cols-3 gap-1.5 mt-4">
               {Array.from({ length: 9 }).map((_, i) => {
                 const url = activeFace.photoUrls[i];
+                const isContrib = i % 3 === 0;
+                const tint = url
+                  ? isContrib
+                    ? "rgba(61,255,192,0.10)"
+                    : "rgba(192,132,252,0.10)"
+                  : undefined;
                 return (
                   <div
                     key={i}
+                    onClick={() => {
+                      if (!url) return;
+                      const lbPhotos: LightboxPhoto[] = activeFace.photoUrls.map((u, j) => ({
+                        url: u,
+                        contributorName: j % 3 === 0 ? "Contributor" : "Owner",
+                        isOwner: j % 3 !== 0,
+                        takenAt: new Date().toISOString(),
+                        faceName: activeFace.name,
+                      }));
+                      setLightboxPhotos(lbPhotos);
+                      setLightboxIdx(i);
+                    }}
                     style={{
                       aspectRatio: "1",
                       borderRadius: 6,
                       background: url ? `url(${url}) center/cover` : "var(--mc-surface2)",
                       border: "1px solid var(--mc-border)",
                       cursor: url ? "pointer" : "default",
+                      position: "relative",
+                      overflow: "hidden",
                     }}
-                  />
+                  >
+                    {url && tint && (
+                      <div style={{ position: "absolute", inset: 0, background: tint, pointerEvents: "none" }} />
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -799,6 +841,25 @@ const CubePage: React.FC = () => {
             <p className="mt-3" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}>
               {activeFace.photoUrls.length} photos in this face
             </p>
+
+            {/* Owner moderation link */}
+            {userRole === "owner" && contributors.length > 0 && (
+              <button
+                onClick={() => setContributorsPanelOpen(true)}
+                style={{
+                  fontFamily: "'Space Mono', monospace",
+                  fontSize: 8,
+                  color: "var(--mc-green)",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  marginTop: 8,
+                  padding: 0,
+                }}
+              >
+                {contributors.length} contributors →
+              </button>
+            )}
           </>
         ) : (
           <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}>
@@ -806,6 +867,11 @@ const CubePage: React.FC = () => {
           </p>
         )}
       </aside>
+
+      {/* ── Contributor Banner (non-owners) ── */}
+      {userRole !== "owner" && contributors.length > 0 && (
+        <ContributorBanner ownerName="Event Owner" contributors={contributors} />
+      )}
 
       {/* ── HUD HINTS ── */}
       <div
@@ -830,6 +896,30 @@ const CubePage: React.FC = () => {
           </div>
         ))}
       </div>
+
+      {/* ── LIGHTBOX ── */}
+      {lightboxIdx >= 0 && lightboxPhotos.length > 0 && (
+        <Lightbox
+          photos={lightboxPhotos}
+          index={lightboxIdx}
+          onClose={() => setLightboxIdx(-1)}
+          onNavigate={setLightboxIdx}
+        />
+      )}
+
+      {/* ── CONTRIBUTORS PANEL (owner moderation) ── */}
+      {contributorsPanelOpen && (
+        <ContributorsPanel
+          eventId=""
+          contributors={contributors}
+          onRemoved={() => {
+            // Refresh contributors — in real app refetch from DB
+            setContributors((prev) => prev);
+            setContributorsPanelOpen(false);
+          }}
+          onClose={() => setContributorsPanelOpen(false)}
+        />
+      )}
 
       {/* ── SHARE MODAL ── */}
       {shareOpen && (
