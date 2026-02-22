@@ -67,8 +67,87 @@ const CLUSTER_PILLS: { key: string; label: string; emoji: string; accent: string
   { key: 'people',        label: 'PEOPLE',        emoji: '👥', accent: '#3DFFC0' },
 ];
 
-/* ── Shared texture builder ── */
-function buildFaceTexture(face: FaceData, faceIndex: number): THREE.CanvasTexture {
+/* ── Unsplash photo maps ── */
+const LAGOS_PHOTOS: Record<string, string[]> = {
+  LEKKI: [
+    'https://source.unsplash.com/400x400/?lekki,lagos,beach',
+    'https://source.unsplash.com/400x400/?lagos,ocean,nigeria',
+    'https://source.unsplash.com/400x400/?lagos,modern,city',
+    'https://source.unsplash.com/400x400/?nigeria,sunset,water',
+    'https://source.unsplash.com/400x400/?africa,beach,palm',
+    'https://source.unsplash.com/400x400/?lagos,night,lights',
+    'https://source.unsplash.com/400x400/?nigeria,architecture',
+    'https://source.unsplash.com/400x400/?west,africa,coast',
+  ],
+  BALOGUN: [
+    'https://source.unsplash.com/400x400/?africa,market,colour',
+    'https://source.unsplash.com/400x400/?nigeria,market,fabric',
+    'https://source.unsplash.com/400x400/?west,africa,street,market',
+    'https://source.unsplash.com/400x400/?africa,textile,pattern',
+    'https://source.unsplash.com/400x400/?nigeria,people,busy',
+    'https://source.unsplash.com/400x400/?africa,spices,market',
+    'https://source.unsplash.com/400x400/?lagos,street,life',
+    'https://source.unsplash.com/400x400/?africa,crowd,colour',
+  ],
+  VI: [
+    'https://source.unsplash.com/400x400/?lagos,skyline,nigeria',
+    'https://source.unsplash.com/400x400/?africa,business,city',
+    'https://source.unsplash.com/400x400/?nigeria,glass,building',
+    'https://source.unsplash.com/400x400/?africa,urban,night',
+    'https://source.unsplash.com/400x400/?lagos,restaurant,dining',
+    'https://source.unsplash.com/400x400/?nigeria,luxury,hotel',
+    'https://source.unsplash.com/400x400/?africa,rooftop,city',
+    'https://source.unsplash.com/400x400/?nigeria,traffic,city',
+  ],
+  'LAGOS ISL': [
+    'https://source.unsplash.com/400x400/?lagos,island,bridge',
+    'https://source.unsplash.com/400x400/?nigeria,historic,building',
+    'https://source.unsplash.com/400x400/?africa,harbour,boat',
+    'https://source.unsplash.com/400x400/?lagos,waterfront,old',
+    'https://source.unsplash.com/400x400/?nigeria,colonial,architecture',
+    'https://source.unsplash.com/400x400/?africa,fishing,boat',
+    'https://source.unsplash.com/400x400/?lagos,church,old',
+    'https://source.unsplash.com/400x400/?nigeria,heritage,culture',
+  ],
+  IKOYI: [
+    'https://source.unsplash.com/400x400/?nigeria,garden,green',
+    'https://source.unsplash.com/400x400/?africa,mansion,tree',
+    'https://source.unsplash.com/400x400/?lagos,quiet,street',
+    'https://source.unsplash.com/400x400/?nigeria,flowers,garden',
+    'https://source.unsplash.com/400x400/?africa,villa,pool',
+    'https://source.unsplash.com/400x400/?nigeria,coffee,cafe',
+    'https://source.unsplash.com/400x400/?africa,green,nature',
+    'https://source.unsplash.com/400x400/?nigeria,peaceful,park',
+  ],
+  'THE LAGOON': [
+    'https://source.unsplash.com/400x400/?lagos,lagoon,water',
+    'https://source.unsplash.com/400x400/?nigeria,sunset,lagoon',
+    'https://source.unsplash.com/400x400/?africa,boat,river',
+    'https://source.unsplash.com/400x400/?lagos,water,reflection',
+    'https://source.unsplash.com/400x400/?nigeria,fishing,sunset',
+    'https://source.unsplash.com/400x400/?africa,lagoon,golden',
+    'https://source.unsplash.com/400x400/?nigeria,water,evening',
+    'https://source.unsplash.com/400x400/?lagos,bridge,night',
+  ],
+};
+
+const MOOD_PHOTOS: Record<string, string[]> = {
+  ELECTRIC: ['https://source.unsplash.com/400x400/?lagos,nightlife,energy','https://source.unsplash.com/400x400/?africa,concert,crowd','https://source.unsplash.com/400x400/?nigeria,party,night','https://source.unsplash.com/400x400/?africa,dance,music','https://source.unsplash.com/400x400/?nigeria,festival,colour','https://source.unsplash.com/400x400/?africa,street,energy','https://source.unsplash.com/400x400/?nigeria,youth,city','https://source.unsplash.com/400x400/?africa,vibrant,night'],
+  GOLDEN: ['https://source.unsplash.com/400x400/?africa,golden,hour','https://source.unsplash.com/400x400/?nigeria,sunset,warm','https://source.unsplash.com/400x400/?lagos,afternoon,light','https://source.unsplash.com/400x400/?africa,warm,glow','https://source.unsplash.com/400x400/?nigeria,dusk,orange','https://source.unsplash.com/400x400/?africa,light,beautiful','https://source.unsplash.com/400x400/?nigeria,landscape,sun','https://source.unsplash.com/400x400/?africa,sky,golden'],
+  PEACEFUL: ['https://source.unsplash.com/400x400/?africa,calm,nature','https://source.unsplash.com/400x400/?nigeria,quiet,morning','https://source.unsplash.com/400x400/?lagos,green,peaceful','https://source.unsplash.com/400x400/?africa,still,water','https://source.unsplash.com/400x400/?nigeria,garden,morning','https://source.unsplash.com/400x400/?africa,nature,serene','https://source.unsplash.com/400x400/?nigeria,park,quiet','https://source.unsplash.com/400x400/?africa,peaceful,landscape'],
+  CHAOTIC: ['https://source.unsplash.com/400x400/?lagos,traffic,busy','https://source.unsplash.com/400x400/?nigeria,market,crowded','https://source.unsplash.com/400x400/?africa,street,chaos','https://source.unsplash.com/400x400/?lagos,busy,city','https://source.unsplash.com/400x400/?nigeria,rush,hour','https://source.unsplash.com/400x400/?africa,crowd,street','https://source.unsplash.com/400x400/?lagos,commute,people','https://source.unsplash.com/400x400/?nigeria,colourful,chaos'],
+  NOSTALGIC: ['https://source.unsplash.com/400x400/?africa,vintage,old','https://source.unsplash.com/400x400/?nigeria,heritage,past','https://source.unsplash.com/400x400/?lagos,old,building','https://source.unsplash.com/400x400/?africa,memory,film','https://source.unsplash.com/400x400/?nigeria,childhood,home','https://source.unsplash.com/400x400/?africa,retro,colour','https://source.unsplash.com/400x400/?nigeria,family,old','https://source.unsplash.com/400x400/?africa,nostalgia,warm'],
+  JOYFUL: ['https://source.unsplash.com/400x400/?africa,celebration,joy','https://source.unsplash.com/400x400/?nigeria,happy,people','https://source.unsplash.com/400x400/?lagos,smiling,friends','https://source.unsplash.com/400x400/?africa,laughing,together','https://source.unsplash.com/400x400/?nigeria,wedding,dance','https://source.unsplash.com/400x400/?africa,children,play','https://source.unsplash.com/400x400/?nigeria,joy,colour','https://source.unsplash.com/400x400/?africa,happy,celebration'],
+};
+
+/* ── Get photos for a face by cluster ── */
+function getPhotosForFace(faceName: string, cluster: string): string[] {
+  if (cluster === 'neighbourhood') return LAGOS_PHOTOS[faceName] || [];
+  if (cluster === 'mood') return MOOD_PHOTOS[faceName] || [];
+  return [];
+}
+
+function buildFaceTexture(face: FaceData, faceIndex: number, photos?: string[]): THREE.CanvasTexture {
   const sz = 512;
   const cv = document.createElement('canvas');
   cv.width = sz; cv.height = sz;
@@ -136,39 +215,34 @@ function buildFaceTexture(face: FaceData, faceIndex: number): THREE.CanvasTextur
         ctx.fillText((face.count || 0) + ' photos', x + w / 2, y + h * 0.80);
 
       } else {
-        // ── OUTER CELL — art fill ──
+        // ── OUTER CELL — try photo first, fall back to art fill ──
+        const cellIdx = r * 3 + c - (r * 3 + c > 4 ? 1 : 0); // skip center
+        const photoUrl = photos && photos[cellIdx];
+
+        // Always draw procedural art fill first (acts as placeholder/fallback)
         const seed = (faceIndex * 9 + r * 3 + c);
         const variation = (seed % 3);
 
         if (variation === 0) {
-          // Landscape layer
           const horizonY = y + h * (0.4 + (seed % 20) / 100);
           const skyGrad = ctx.createLinearGradient(x, y, x, horizonY);
           skyGrad.addColorStop(0, face.colorBg + 'CC');
           skyGrad.addColorStop(1, face.accentColour + '18');
           ctx.fillStyle = skyGrad;
           ctx.fillRect(x, y, w, horizonY - y);
-
           const groundGrad = ctx.createLinearGradient(x, horizonY, x, y + h);
           groundGrad.addColorStop(0, face.accentColour + '22');
           groundGrad.addColorStop(1, face.colorBg + 'AA');
           ctx.fillStyle = groundGrad;
           ctx.fillRect(x, horizonY, w, y + h - horizonY);
-
         } else if (variation === 1) {
-          // Radial atmospheric glow
-          const glowGrad = ctx.createRadialGradient(
-            x + w * 0.5, y + h * 0.4, 0,
-            x + w * 0.5, y + h * 0.4, w * 0.7
-          );
+          const glowGrad = ctx.createRadialGradient(x + w * 0.5, y + h * 0.4, 0, x + w * 0.5, y + h * 0.4, w * 0.7);
           glowGrad.addColorStop(0, face.accentColour + '28');
           glowGrad.addColorStop(0.5, face.accentColour + '0A');
           glowGrad.addColorStop(1, 'transparent');
           ctx.fillStyle = glowGrad;
           ctx.fillRect(x, y, w, h);
-
         } else {
-          // Diagonal gradient
           const diagGrad = ctx.createLinearGradient(x, y, x + w, y + h);
           diagGrad.addColorStop(0, face.accentColour + '15');
           diagGrad.addColorStop(0.5, 'transparent');
@@ -177,17 +251,14 @@ function buildFaceTexture(face: FaceData, faceIndex: number): THREE.CanvasTextur
           ctx.fillRect(x, y, w, h);
         }
 
-        // Vignette on each cell
-        const vig = ctx.createRadialGradient(
-          x + w / 2, y + h / 2, w * 0.1,
-          x + w / 2, y + h / 2, w * 0.75
-        );
+        // Vignette
+        const vig = ctx.createRadialGradient(x + w / 2, y + h / 2, w * 0.1, x + w / 2, y + h / 2, w * 0.75);
         vig.addColorStop(0, 'transparent');
         vig.addColorStop(1, 'rgba(0,0,0,0.5)');
         ctx.fillStyle = vig;
         ctx.fillRect(x, y, w, h);
 
-        // Ghost text — only on first 2-3 cells that have labels
+        // Ghost text
         if (labelIdx < ghostLabels.length) {
           ctx.fillStyle = face.accentColour + '55';
           ctx.font = `${sz * 0.028}px "Courier New", monospace`;
@@ -200,6 +271,28 @@ function buildFaceTexture(face: FaceData, faceIndex: number): THREE.CanvasTextur
         ctx.strokeStyle = face.accentColour + '15';
         ctx.lineWidth = 0.6;
         ctx.strokeRect(x, y, w, h);
+
+        // Load photo over the procedural art if available
+        if (photoUrl) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          const px = x, py = y, pw = w, ph = h;
+          img.onload = () => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(px, py, pw, ph, 4);
+            ctx.clip();
+            ctx.drawImage(img, px, py, pw, ph);
+            ctx.restore();
+            // Re-draw subtle border on top
+            ctx.strokeStyle = face.accentColour + '25';
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(px, py, pw, ph);
+            texture.needsUpdate = true;
+          };
+          img.onerror = () => { /* silent fallback to procedural art */ };
+          img.src = photoUrl;
+        }
       }
     }
   }
@@ -220,7 +313,7 @@ function createCubeScene(
   width: number,
   height: number,
   faces: FaceData[],
-  opts?: { clearAlpha?: number; updateStyle?: boolean }
+  opts?: { clearAlpha?: number; updateStyle?: boolean; cluster?: string }
 ) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!opts?.clearAlpha });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -259,7 +352,8 @@ function createCubeScene(
   ];
   const faceMeshes = faceConfigs.map(({ pos, rot }, i) => {
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.1 });
-    mat.map = buildFaceTexture(faces[i], i);
+    const facePhotos = opts?.cluster ? getPhotosForFace(faces[i].name, opts.cluster) : [];
+    mat.map = buildFaceTexture(faces[i], i, facePhotos.length > 0 ? facePhotos : undefined);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(SZ, SZ), mat);
     m.position.set(pos[0], pos[1], pos[2]);
     m.rotation.set(rot[0], rot[1], rot[2]);
@@ -435,7 +529,7 @@ const DemoCube: React.FC = () => {
     const container = containerRef.current!;
     const W = container.clientWidth;
     const H = container.clientHeight;
-    const result = createCubeScene(canvas, W, H, LAGOS_CLUSTERS[activeCluster] || LAGOS_CLUSTERS.mood);
+    const result = createCubeScene(canvas, W, H, LAGOS_CLUSTERS[activeCluster] || LAGOS_CLUSTERS.mood, { cluster: activeCluster });
     cubeRef.current = { ...result };
     const { renderer, scene, camera, cubeG, pl } = result;
 
@@ -751,6 +845,8 @@ const DemoCube: React.FC = () => {
             marginBottom: 16,
           }}>
             {Array.from({ length: 9 }, (_, i) => {
+              const facePhotos = getPhotosForFace(face.name, activeCluster);
+              const photoUrl = facePhotos[i];
               const variations = [
                 `linear-gradient(135deg, ${face.colorBg}, ${face.accentColour}28)`,
                 `linear-gradient(45deg, ${face.colorBg}, ${face.accentColour}18)`,
@@ -763,11 +859,12 @@ const DemoCube: React.FC = () => {
                 `radial-gradient(circle at 20% 80%, ${face.accentColour}28, ${face.colorBg}DD)`,
               ];
               return (
-                <div key={i} style={{
+                <div key={`${activeCluster}-${activeFace}-${i}`} style={{
                   aspectRatio: "1",
                   borderRadius: 6,
-                  background: variations[i % variations.length],
+                  background: photoUrl ? `url(${photoUrl}) center/cover` : variations[i % variations.length],
                   border: `1px solid ${face.accentColour}18`,
+                  overflow: "hidden",
                 }} />
               );
             })}
