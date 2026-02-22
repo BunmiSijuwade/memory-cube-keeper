@@ -1102,9 +1102,9 @@ const Index: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
-      if (session?.user) {
+      if (event === "SIGNED_IN") {
         navigate("/dashboard");
       }
     });
@@ -1151,7 +1151,22 @@ const Index: React.FC = () => {
 
 
         <div className="topnav-links" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button onClick={handleSignIn} style={{
+          {user && (
+            <button onClick={() => navigate("/dashboard")} style={{
+              fontFamily: "'Space Mono', monospace",
+              fontSize: 9,
+              letterSpacing: 1,
+              padding: "8px 18px",
+              borderRadius: 20,
+              border: "1px solid var(--mc-border)",
+              background: "transparent",
+              color: "var(--mc-text)",
+              cursor: "pointer",
+            }}>
+              MY CUBES
+            </button>
+          )}
+          <button onClick={user ? () => navigate("/dashboard") : handleSignIn} style={{
             fontFamily: "'Space Mono', monospace",
             fontSize: 9,
             letterSpacing: 1,
