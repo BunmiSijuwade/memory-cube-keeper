@@ -1186,8 +1186,9 @@ const Index: React.FC = () => {
         {/* Bottom-left floating panel — LIVE GLOBE */}
         <div className="hero-floating-panel" style={{
           position: "absolute",
-          bottom: 140,
-          left: 28,
+          bottom: 32,
+          left: 32,
+          zIndex: 20,
           pointerEvents: "auto",
           background: "rgba(9,8,26,0.85)",
           border: "1px solid var(--mc-border)",
@@ -1214,8 +1215,9 @@ const Index: React.FC = () => {
         {/* Bottom-right floating panel — DEMO MEMORIES */}
         <div className="hero-floating-panel" style={{
           position: "absolute",
-          bottom: 140,
-          right: 28,
+          bottom: 32,
+          right: 32,
+          zIndex: 20,
           pointerEvents: "auto",
           background: "rgba(9,8,26,0.85)",
           border: "1px solid var(--mc-border)",
@@ -1271,87 +1273,6 @@ const Index: React.FC = () => {
           </p>
         </div>
 
-        {/* Bottom option cards */}
-        <div className="hero-option-cards" style={{
-          position: "absolute",
-          bottom: 40,
-          left: 28,
-          right: 28,
-          pointerEvents: "auto",
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 12,
-          maxWidth: 960,
-          margin: "0 auto",
-        }}>
-          {[
-            { label: 'OPTION A', icon: '👁️', title: 'Explore Demo', sub: 'Spin the globe. Click any city.', color: '#3DFFC0', action: 'demo' as const },
-            { label: 'OPTION B', icon: '🔗', title: 'Connect Google Photos', sub: 'One-click. Your photos load automatically.', color: '#5BA8FF', action: 'disabled' as const },
-            { label: 'OPTION C', icon: '📤', title: 'Upload Photos', sub: 'Drag & drop a folder. GPS extracted automatically.', color: '#C084FC', action: 'build' as const },
-            { label: 'OPTION D', icon: '🔗', title: 'Open Shared Story', sub: 'Got a MemoryCube link? Open it here.', color: '#FCD34D', action: 'share' as const },
-          ].map((card) => (
-            <div
-              key={card.label}
-              onClick={() => {
-                if (card.action === 'demo') document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
-                if (card.action === 'build') window.location.href = '/build';
-                if (card.action === 'share') setShowShareInput(!showShareInput);
-              }}
-              style={{
-                background: "rgba(9,8,26,0.85)",
-                border: "1px solid var(--mc-border)",
-                borderRadius: 12,
-                padding: 20,
-                cursor: card.action === 'disabled' ? 'default' : 'pointer',
-                opacity: card.action === 'disabled' ? 0.6 : 1,
-                position: "relative",
-              }}
-            >
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 2, color: "rgba(226,216,245,0.45)", textTransform: "uppercase", display: "block", marginBottom: 8 }}>{card.label}</span>
-              <span style={{ fontSize: 24, display: "block", marginBottom: 8 }}>{card.icon}</span>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, fontWeight: 700, color: card.color, display: "block", marginBottom: 4 }}>{card.title}</span>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "rgba(226,216,245,0.45)", lineHeight: 1.6 }}>{card.sub}</span>
-              {card.action === 'disabled' && (
-                <span style={{
-                  position: "absolute",
-                  top: 12,
-                  right: 12,
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: 7,
-                  letterSpacing: 1,
-                  color: "rgba(226,216,245,0.3)",
-                  background: "rgba(255,255,255,0.05)",
-                  padding: "3px 8px",
-                  borderRadius: 8,
-                  border: "1px solid var(--mc-border)",
-                }}>
-                  COMING SOON
-                </span>
-              )}
-              {card.action === 'share' && showShareInput && (
-                <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 10 }}>
-                  <input
-                    type="text"
-                    placeholder="Paste link..."
-                    value={shareUrl}
-                    onChange={(e) => setShareUrl(e.target.value)}
-                    style={{
-                      width: "100%",
-                      fontFamily: "'Space Mono', monospace",
-                      fontSize: 9,
-                      background: "rgba(255,255,255,0.05)",
-                      border: "1px solid var(--mc-border)",
-                      borderRadius: 8,
-                      padding: "8px 10px",
-                      color: "var(--mc-text)",
-                      outline: "none",
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* ── HOW IT WORKS ── */}
