@@ -5,8 +5,38 @@ import { paintArt, PaletteKey } from "@/lib/artEngine";
 import { supabase } from "@/integrations/supabase/client";
 import { Share2 } from "lucide-react";
 
-/* ── Palette mapping for art engine ── */
+/* ── Palette mapping ── */
 const PALETTE_MAP: PaletteKey[] = ["urban", "nature", "night", "people", "travel", "cafe"];
+
+/* ── Cluster modes ── */
+const CLUSTER_MODES = [
+  { key: "neighbourhood", emoji: "📍", label: "NEIGHBOURHOOD", accent: "#C084FC" },
+  { key: "mood", emoji: "🎭", label: "MOOD", accent: "#FF6B9D" },
+  { key: "food", emoji: "🍜", label: "FOOD", accent: "#FCD34D" },
+  { key: "time", emoji: "🌅", label: "TIME OF DAY", accent: "#5BA8FF" },
+  { key: "people", emoji: "👥", label: "PEOPLE", accent: "#3DFFC0" },
+] as const;
+
+/* ── Drill-in scale frames ── */
+const SCALE_FRAMES = [1.0, 1.28, 1.62, 1.95, 2.22, 2.42, 2.54, 2.60];
+const REVERSE_FRAMES = [...SCALE_FRAMES].reverse();
+
+/* ── Generate mock sub-faces for drill-in ── */
+function generateSubFaces(parentFace: CubeFace): CubeFace[] {
+  const subNames = ["Detail A", "Detail B", "Detail C", "Detail D", "Detail E", "Detail F"];
+  const emojis = ["✨", "🔮", "💎", "🎯", "🌀", "⚡"];
+  const colours = ["#C084FC", "#3DFFC0", "#5BA8FF", "#FF6B9D", "#FCD34D", "#FF7A3D"];
+  return subNames.map((name, i) => ({
+    id: crypto.randomUUID(),
+    name: `${parentFace.name} / ${name}`,
+    emoji: emojis[i],
+    accentColour: colours[i],
+    position: i,
+    photoUrls: parentFace.photoUrls.length > 0
+      ? parentFace.photoUrls.slice(i, i + 2)
+      : [],
+  }));
+}
 
 const CubePage: React.FC = () => {
   const { faces } = useCube();
@@ -14,6 +44,21 @@ const CubePage: React.FC = () => {
   const [selectedFace, setSelectedFace] = useState<CubeFace | null>(null);
   const faceMeshesRef = useRef<THREE.Mesh[]>([]);
   const cubeGroupRef = useRef<THREE.Group | null>(null);
+  const edgeMatRef = useRef<THREE.LineBasicMaterial | null>(null);
+  const plRef = useRef<THREE.PointLight | null>(null);
+  const isDrillingRef = useRef(false);
+
+  /* ── Depth navigation state ── */
+  const [depth, setDepth] = useState(0);
+  const [breadcrumb, setBreadcrumb] = useState<{ name: string; faces: CubeFace[] }[]>([]);
+  const [currentFaces, setCurrentFaces] = useState<CubeFace[]>(faces);
+  const [activeCluster, setActiveCluster] = useState("neighbourhood");
+  const [cubeOpacity, setCubeOpacity] = useState(1);
+
+  // Sync root faces from context
+  useEffect(() => {
+    if (depth === 0) setCurrentFaces(faces);
+  }, [faces, depth]);
 
   /* ── Generate textures for faces ── */
   const generateFaceTexture = useCallback((face: CubeFace, index: number): THREE.Texture => {
@@ -22,9 +67,7 @@ const CubePage: React.FC = () => {
     artCanvas.height = 512;
 
     if (face.photoUrls.length > 0) {
-      // If face has photos, paint art as placeholder (photos load async)
       paintArt(artCanvas, index * 137 + 42, PALETTE_MAP[index % PALETTE_MAP.length]);
-      // Draw face label overlay
       const ctx = artCanvas.getContext("2d")!;
       ctx.fillStyle = "rgba(4,3,12,0.5)";
       ctx.fillRect(0, artCanvas.height - 80, artCanvas.width, 80);
@@ -50,6 +93,217 @@ const CubePage: React.FC = () => {
     return texture;
   }, []);
 
+  /* ── Rebuild cube face textures ── */
+  const rebuildTextures = useCallback((facesData: CubeFace[]) => {
+    faceMeshesRef.current.forEach((mesh, i) => {
+      const mat = mesh.material as THREE.MeshStandardMaterial;
+      if (facesData[i]) {
+        mat.map = generateFaceTexture(facesData[i], i);
+      } else {
+        const artCanvas = document.createElement("canvas");
+        artCanvas.width = 512;
+        artCanvas.height = 512;
+        paintArt(artCanvas, i * 137 + 42, PALETTE_MAP[i % PALETTE_MAP.length]);
+        mat.map = new THREE.CanvasTexture(artCanvas);
+      }
+      mat.needsUpdate = true;
+    });
+  }, [generateFaceTexture]);
+
+  /* ── Drill-in animation ── */
+  const drillIn = useCallback((faceIdx: number) => {
+    const face = currentFaces[faceIdx];
+    if (!face || isDrillingRef.current) return;
+    isDrillingRef.current = true;
+
+    const cubeG = cubeGroupRef.current!;
+    const edgeMat = edgeMatRef.current!;
+    const pl = plRef.current!;
+
+    // Set pl color to face accent
+    pl.color.set(face.accentColour);
+
+    let frame = 0;
+    let overlay: HTMLDivElement | null = null;
+    let centerText: HTMLDivElement | null = null;
+
+    const tick = () => {
+      if (frame >= 8) {
+        // Frame 8 + 80ms: reset and swap
+        setTimeout(() => {
+          cubeG.scale.setScalar(1.0);
+          edgeMat.opacity = 0.2;
+          pl.intensity = 1.0;
+
+          // Generate sub-faces and swap textures
+          const subFaces = generateSubFaces(face);
+          setBreadcrumb((prev) => [...prev, { name: face.name, faces: currentFaces }]);
+          setCurrentFaces(subFaces);
+          setSelectedFace(subFaces[0]);
+          setDepth((d) => d + 1);
+          rebuildTextures(subFaces);
+
+          // Update edge and pl colour to first sub-face
+          if (subFaces[0]) {
+            edgeMat.color.set(subFaces[0].accentColour);
+            pl.color.set(subFaces[0].accentColour);
+          }
+
+          // Fade overlay out
+          if (overlay) {
+            overlay.style.background = "rgba(4,3,12,0)";
+            setTimeout(() => {
+              overlay?.remove();
+              centerText?.remove();
+              isDrillingRef.current = false;
+            }, 200);
+          } else {
+            isDrillingRef.current = false;
+          }
+        }, 80);
+        return;
+      }
+
+      cubeG.scale.setScalar(SCALE_FRAMES[frame]);
+      edgeMat.opacity = 0.2 + frame * 0.07;
+      pl.intensity = 1.0 + frame * 0.31;
+
+      // Frame 4: inject overlay
+      if (frame === 3) {
+        overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:200;pointer-events:none;background:rgba(4,3,12,0);transition:background 200ms ease;";
+        document.body.appendChild(overlay);
+        requestAnimationFrame(() => {
+          if (overlay) overlay.style.background = "rgba(4,3,12,0.88)";
+        });
+      }
+
+      // Frame 7: inject centre text
+      if (frame === 6) {
+        centerText = document.createElement("div");
+        centerText.style.cssText = "position:fixed;inset:0;z-index:201;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 150ms ease;";
+        centerText.innerHTML = `
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:4px;color:#C084FC;text-shadow:0 0 30px rgba(192,132,252,0.5);">${face.name}</div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:#4A3D6A;margin-top:8px;">ENTERING ${face.name.toUpperCase()}</div>
+        `;
+        document.body.appendChild(centerText);
+        requestAnimationFrame(() => {
+          if (centerText) centerText.style.opacity = "1";
+        });
+      }
+
+      frame++;
+      setTimeout(tick, 60);
+    };
+
+    tick();
+  }, [currentFaces, rebuildTextures]);
+
+  /* ── Reverse drill (go back) ── */
+  const drillOut = useCallback(() => {
+    if (depth === 0 || isDrillingRef.current) return;
+    isDrillingRef.current = true;
+
+    const cubeG = cubeGroupRef.current!;
+    const edgeMat = edgeMatRef.current!;
+    const pl = plRef.current!;
+
+    let frame = 0;
+    let overlay: HTMLDivElement | null = null;
+
+    // Create overlay for reverse
+    overlay = document.createElement("div");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:200;pointer-events:none;background:rgba(4,3,12,0.88);transition:background 200ms ease;";
+    document.body.appendChild(overlay);
+
+    // Scale up first
+    cubeG.scale.setScalar(2.60);
+    edgeMat.opacity = 0.75;
+    pl.intensity = 3.5;
+
+    const tick = () => {
+      if (frame >= 8) {
+        setTimeout(() => {
+          cubeG.scale.setScalar(1.0);
+          edgeMat.opacity = 0.2;
+          pl.intensity = 1.0;
+
+          // Restore parent faces
+          const parentEntry = breadcrumb[breadcrumb.length - 1];
+          if (parentEntry) {
+            setCurrentFaces(parentEntry.faces);
+            setSelectedFace(parentEntry.faces[0] || null);
+            rebuildTextures(parentEntry.faces);
+            setBreadcrumb((prev) => prev.slice(0, -1));
+            if (parentEntry.faces[0]) {
+              edgeMat.color.set(parentEntry.faces[0].accentColour);
+              pl.color.set(parentEntry.faces[0].accentColour);
+            }
+          }
+          setDepth((d) => Math.max(0, d - 1));
+
+          // Fade overlay out
+          if (overlay) {
+            overlay.style.background = "rgba(4,3,12,0)";
+            setTimeout(() => {
+              overlay?.remove();
+              isDrillingRef.current = false;
+            }, 200);
+          } else {
+            isDrillingRef.current = false;
+          }
+        }, 80);
+        return;
+      }
+
+      cubeG.scale.setScalar(REVERSE_FRAMES[frame]);
+      edgeMat.opacity = 0.75 - frame * 0.07;
+      pl.intensity = 3.5 - frame * 0.31;
+
+      frame++;
+      setTimeout(tick, 60);
+    };
+
+    tick();
+  }, [depth, breadcrumb, rebuildTextures]);
+
+  /* ── ESC key handler ── */
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && depth > 0) drillOut();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [depth, drillOut]);
+
+  /* ── Cluster mode switch ── */
+  const switchCluster = useCallback((key: string) => {
+    if (key === activeCluster || depth > 0) return;
+    setActiveCluster(key);
+    setCubeOpacity(0);
+
+    setTimeout(() => {
+      // Regenerate faces with different seed per cluster
+      const clusterIdx = CLUSTER_MODES.findIndex((m) => m.key === key);
+      const newFaces = currentFaces.map((f, i) => ({
+        ...f,
+        id: crypto.randomUUID(),
+        accentColour: CLUSTER_MODES[clusterIdx]?.accent || f.accentColour,
+      }));
+      setCurrentFaces(newFaces);
+      rebuildTextures(newFaces);
+      setSelectedFace(newFaces[0] || null);
+
+      // Update edge and pl colour
+      const edgeMat = edgeMatRef.current;
+      const pl = plRef.current;
+      if (edgeMat && newFaces[0]) edgeMat.color.set(newFaces[0].accentColour);
+      if (pl && newFaces[0]) pl.color.set(newFaces[0].accentColour);
+
+      setCubeOpacity(1);
+    }, 200);
+  }, [activeCluster, depth, currentFaces, rebuildTextures]);
+
   /* ── Three.js setup ── */
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,6 +327,7 @@ const CubePage: React.FC = () => {
     scene.add(dl2);
     const pl = new THREE.PointLight(0xc084fc, 1.0, 20);
     scene.add(pl);
+    plRef.current = pl;
 
     // Stars
     const starGeo = new THREE.BufferGeometry();
@@ -88,8 +343,7 @@ const CubePage: React.FC = () => {
 
     const cubeG = new THREE.Group();
     cubeGroupRef.current = cubeG;
-    const SZ = 1.72,
-      HL = SZ / 2;
+    const SZ = 1.72, HL = SZ / 2;
     const faceConfigs = [
       { pos: [HL, 0, 0], rot: [0, Math.PI / 2, 0] },
       { pos: [-HL, 0, 0], rot: [0, -Math.PI / 2, 0] },
@@ -101,11 +355,9 @@ const CubePage: React.FC = () => {
 
     const faceMeshes = faceConfigs.map(({ pos, rot }, i) => {
       const mat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.1 });
-      // Apply texture from faces context
       if (faces[i]) {
         mat.map = generateFaceTexture(faces[i], i);
       } else {
-        // Generate procedural art for empty faces
         const artCanvas = document.createElement("canvas");
         artCanvas.width = 512;
         artCanvas.height = 512;
@@ -122,16 +374,12 @@ const CubePage: React.FC = () => {
 
     // Edges
     const edgeMat = new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.2 });
+    edgeMatRef.current = edgeMat;
     cubeG.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SZ, SZ, SZ)), edgeMat));
 
     // Corner dots
     const dotGeo = new THREE.SphereGeometry(0.034, 6, 6);
-    (
-      [
-        [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-        [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
-      ] as [number, number, number][]
-    ).forEach((p) => {
+    ([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] as [number,number,number][]).forEach((p) => {
       const d = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xc084fc }));
       d.position.set(p[0] * HL, p[1] * HL, p[2] * HL);
       cubeG.add(d);
@@ -140,48 +388,22 @@ const CubePage: React.FC = () => {
     scene.add(cubeG);
 
     // Drag
-    let isDragging = false,
-      prevX = 0,
-      prevY = 0,
-      velX = 0,
-      velY = 0;
-    const onMouseDown = (e: MouseEvent) => {
-      isDragging = true;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      velX = velY = 0;
-    };
-    const onMouseUp = () => {
-      isDragging = false;
-    };
+    let isDragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0;
+    const onMouseDown = (e: MouseEvent) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; velX = velY = 0; };
+    const onMouseUp = () => { isDragging = false; };
     const onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
-      velX = (e.clientY - prevY) * 0.007;
-      velY = (e.clientX - prevX) * 0.007;
-      cubeG.rotation.x += velX;
-      cubeG.rotation.y += velY;
-      prevX = e.clientX;
-      prevY = e.clientY;
+      velX = (e.clientY - prevY) * 0.007; velY = (e.clientX - prevX) * 0.007;
+      cubeG.rotation.x += velX; cubeG.rotation.y += velY;
+      prevX = e.clientX; prevY = e.clientY;
     };
-
-    // Touch support
-    const onTouchStart = (e: TouchEvent) => {
-      isDragging = true;
-      prevX = e.touches[0].clientX;
-      prevY = e.touches[0].clientY;
-      velX = velY = 0;
-    };
-    const onTouchEnd = () => {
-      isDragging = false;
-    };
+    const onTouchStart = (e: TouchEvent) => { isDragging = true; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; velX = velY = 0; };
+    const onTouchEnd = () => { isDragging = false; };
     const onTouchMove = (e: TouchEvent) => {
       if (!isDragging) return;
-      velX = (e.touches[0].clientY - prevY) * 0.007;
-      velY = (e.touches[0].clientX - prevX) * 0.007;
-      cubeG.rotation.x += velX;
-      cubeG.rotation.y += velY;
-      prevX = e.touches[0].clientX;
-      prevY = e.touches[0].clientY;
+      velX = (e.touches[0].clientY - prevY) * 0.007; velY = (e.touches[0].clientX - prevX) * 0.007;
+      cubeG.rotation.x += velX; cubeG.rotation.y += velY;
+      prevX = e.touches[0].clientX; prevY = e.touches[0].clientY;
     };
 
     canvas.addEventListener("mousedown", onMouseDown);
@@ -191,21 +413,39 @@ const CubePage: React.FC = () => {
     window.addEventListener("touchend", onTouchEnd);
     window.addEventListener("touchmove", onTouchMove, { passive: true });
 
-    // Click to select face
-    const onClick = (e: MouseEvent) => {
-      const mouse = new THREE.Vector2(
-        (e.clientX / window.innerWidth) * 2 - 1,
-        -(e.clientY / window.innerHeight) * 2 + 1
-      );
+    // Raycaster helper
+    const raycast = (e: MouseEvent): number => {
+      const mouse = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
       const ray = new THREE.Raycaster();
       ray.setFromCamera(mouse, camera);
       const hits = ray.intersectObjects(faceMeshes);
-      if (hits.length) {
-        const idx = faceMeshes.indexOf(hits[0].object as any);
-        if (idx >= 0 && faces[idx]) setSelectedFace(faces[idx]);
+      if (hits.length) return faceMeshes.indexOf(hits[0].object as any);
+      return -1;
+    };
+
+    // Click to select
+    const onClick = (e: MouseEvent) => {
+      const idx = raycast(e);
+      if (idx >= 0) {
+        // Use a function to get latest currentFaces from closure
+        setSelectedFace((prev) => {
+          // We'll use currentFaces via the setter pattern
+          return null; // will be set properly below
+        });
+        // We need to dispatch a custom event since we can't access React state here
+        window.dispatchEvent(new CustomEvent("mc-face-select", { detail: { index: idx } }));
       }
     };
     canvas.addEventListener("click", onClick);
+
+    // Double-click to drill in
+    const onDblClick = (e: MouseEvent) => {
+      const idx = raycast(e);
+      if (idx >= 0) {
+        window.dispatchEvent(new CustomEvent("mc-face-drillin", { detail: { index: idx } }));
+      }
+    };
+    canvas.addEventListener("dblclick", onDblClick);
 
     // Animate
     let animId: number;
@@ -217,8 +457,7 @@ const CubePage: React.FC = () => {
       clock.last = now;
       clock.t += dt;
       if (!isDragging) {
-        velX *= 0.93;
-        velY *= 0.93;
+        velX *= 0.93; velY *= 0.93;
         cubeG.rotation.x += velX;
         cubeG.rotation.y += velY + 0.003;
       }
@@ -243,10 +482,29 @@ const CubePage: React.FC = () => {
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("touchmove", onTouchMove);
       canvas.removeEventListener("click", onClick);
+      canvas.removeEventListener("dblclick", onDblClick);
       window.removeEventListener("resize", onResize);
       renderer.dispose();
     };
   }, [faces, generateFaceTexture]);
+
+  /* ── Bridge custom events to React state ── */
+  useEffect(() => {
+    const onSelect = (e: Event) => {
+      const idx = (e as CustomEvent).detail.index;
+      if (currentFaces[idx]) setSelectedFace(currentFaces[idx]);
+    };
+    const onDrill = (e: Event) => {
+      const idx = (e as CustomEvent).detail.index;
+      drillIn(idx);
+    };
+    window.addEventListener("mc-face-select", onSelect);
+    window.addEventListener("mc-face-drillin", onDrill);
+    return () => {
+      window.removeEventListener("mc-face-select", onSelect);
+      window.removeEventListener("mc-face-drillin", onDrill);
+    };
+  }, [currentFaces, drillIn]);
 
   /* ── Realtime subscription ── */
   useEffect(() => {
@@ -257,11 +515,9 @@ const CubePage: React.FC = () => {
         { event: "INSERT", schema: "public", table: "photos" },
         async (payload: any) => {
           if (!payload.new?.storage_path || !payload.new?.face_id) return;
-          const { data } = await supabase.storage
-            .from("event-photos")
-            .createSignedUrl(payload.new.storage_path, 3600);
+          const { data } = await supabase.storage.from("event-photos").createSignedUrl(payload.new.storage_path, 3600);
           if (data?.signedUrl) {
-            const faceIdx = faces.findIndex((f) => f.id === payload.new.face_id);
+            const faceIdx = currentFaces.findIndex((f) => f.id === payload.new.face_id);
             if (faceIdx >= 0 && faceMeshesRef.current[faceIdx]) {
               const loader = new THREE.TextureLoader();
               loader.load(data.signedUrl, (texture) => {
@@ -275,20 +531,50 @@ const CubePage: React.FC = () => {
       )
       .subscribe();
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [faces]);
+    return () => { supabase.removeChannel(channel); };
+  }, [currentFaces]);
 
-  const activeFace = selectedFace || (faces.length > 0 ? faces[0] : null);
-  const maxPhotos = Math.max(...faces.map((f) => f.photoUrls.length), 1);
+  const activeFace = selectedFace || (currentFaces.length > 0 ? currentFaces[0] : null);
+  const maxPhotos = Math.max(...currentFaces.map((f) => f.photoUrls.length), 1);
+
+  /* ── Build breadcrumb segments ── */
+  const breadcrumbSegments: { label: string; onClick?: () => void }[] = [
+    {
+      label: "MY CUBE",
+      onClick: depth > 0 ? () => {
+        // Navigate to root
+        while (breadcrumb.length > 0) drillOut();
+      } : undefined,
+    },
+  ];
+  breadcrumb.forEach((entry, i) => {
+    breadcrumbSegments.push({
+      label: entry.name.toUpperCase(),
+      onClick: i < breadcrumb.length - 1 ? () => drillOut() : undefined,
+    });
+  });
+  if (activeFace && depth > 0) {
+    breadcrumbSegments.push({ label: activeFace.name.toUpperCase() });
+  }
+
+  /* ── HUD hints based on depth ── */
+  const hudHints = depth === 0
+    ? ["DRAG rotate", "CLICK select", "DBL drill in"]
+    : ["DRAG rotate", "CLICK select", `ESC back to ${breadcrumb[breadcrumb.length - 1]?.name || "root"}`];
 
   return (
     <div style={{ background: "var(--mc-bg)", minHeight: "100vh" }}>
       {/* Three.js canvas */}
       <canvas
         ref={canvasRef}
-        style={{ position: "fixed", inset: 0, zIndex: 1, display: "block" }}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 1,
+          display: "block",
+          opacity: cubeOpacity,
+          transition: "opacity 200ms ease",
+        }}
       />
 
       {/* ── TOPBAR ── */}
@@ -296,23 +582,43 @@ const CubePage: React.FC = () => {
         className="mc-panel fixed top-0 left-0 right-0 flex items-center justify-between px-5"
         style={{ height: 50, zIndex: 100, borderBottom: "1px solid var(--mc-border)" }}
       >
-        <span className="font-logo" style={{ fontSize: 15 }}>
-          MemoryCube
-        </span>
+        <span className="font-logo" style={{ fontSize: 15 }}>MemoryCube</span>
 
         {/* Breadcrumb */}
         <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 2 }}>
-          <span style={{ color: "var(--mc-muted)" }}>MY CUBE</span>
-          {activeFace && (
-            <>
-              <span style={{ color: "var(--mc-muted)", margin: "0 6px" }}>›</span>
-              <span style={{ color: "var(--mc-accent)" }}>{activeFace.name.toUpperCase()}</span>
-            </>
-          )}
+          {breadcrumbSegments.map((seg, i) => {
+            const isLast = i === breadcrumbSegments.length - 1;
+            return (
+              <React.Fragment key={i}>
+                {i > 0 && <span style={{ color: "var(--mc-muted)", margin: "0 6px" }}>›</span>}
+                <span
+                  onClick={seg.onClick}
+                  style={{
+                    color: isLast && depth > 0 ? "var(--mc-accent)" : "var(--mc-muted)",
+                    cursor: seg.onClick ? "pointer" : "default",
+                    textDecoration: seg.onClick ? "none" : "none",
+                  }}
+                  onMouseEnter={(e) => { if (seg.onClick) e.currentTarget.style.color = "var(--mc-accent)"; }}
+                  onMouseLeave={(e) => { if (seg.onClick) e.currentTarget.style.color = "var(--mc-muted)"; }}
+                >
+                  {seg.label}
+                </span>
+              </React.Fragment>
+            );
+          })}
         </div>
 
         {/* Right actions */}
         <div className="flex items-center gap-3">
+          {depth > 0 && (
+            <button
+              onClick={drillOut}
+              className="mc-btn-primary"
+              style={{ padding: "4px 12px", fontSize: 7 }}
+            >
+              ← BACK
+            </button>
+          )}
           <div
             style={{
               fontFamily: "'Space Mono', monospace",
@@ -343,26 +649,62 @@ const CubePage: React.FC = () => {
         </div>
       </header>
 
+      {/* ── CLUSTER MODE BAR (depth 0 only) ── */}
+      {depth === 0 && (
+        <div
+          className="fixed left-0 right-0 flex items-center justify-center gap-2 px-4"
+          style={{
+            top: 50,
+            height: 34,
+            zIndex: 99,
+            background: "rgba(4,3,12,0.8)",
+            borderBottom: "1px solid var(--mc-border)",
+          }}
+        >
+          {CLUSTER_MODES.map((mode) => {
+            const isActive = activeCluster === mode.key;
+            return (
+              <button
+                key={mode.key}
+                onClick={() => switchCluster(mode.key)}
+                style={{
+                  padding: "4px 12px",
+                  borderRadius: 12,
+                  fontFamily: "'Space Mono', monospace",
+                  fontSize: 7.5,
+                  letterSpacing: 1,
+                  border: `1px solid ${isActive ? mode.accent + "66" : "var(--mc-border)"}`,
+                  background: isActive ? mode.accent + "1F" : "transparent",
+                  color: isActive ? mode.accent : "var(--mc-muted)",
+                  cursor: "pointer",
+                  transition: "all 150ms ease",
+                }}
+              >
+                {mode.emoji} {mode.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* ── LEFT PANEL ── */}
       <aside
         className="mc-panel fixed left-0 overflow-y-auto"
         style={{
-          top: 50,
+          top: depth === 0 ? 84 : 50,
           bottom: 0,
           width: 240,
           zIndex: 50,
           borderRight: "1px solid var(--mc-border)",
           padding: "16px 0",
+          transition: "top 200ms ease",
         }}
       >
-        <p
-          className="label-text px-4 mb-3"
-          style={{ fontSize: 7, letterSpacing: 3 }}
-        >
-          YOUR CUBE · {faces.length} FACES
+        <p className="label-text px-4 mb-3" style={{ fontSize: 7, letterSpacing: 3 }}>
+          {depth === 0 ? `YOUR CUBE · ${currentFaces.length} FACES` : `DEPTH ${depth} · ${currentFaces.length} SUB-FACES`}
         </p>
 
-        {faces.map((face) => {
+        {currentFaces.map((face) => {
           const isActive = activeFace?.id === face.id;
           const barWidth = (face.photoUrls.length / maxPhotos) * 100;
           return (
@@ -376,74 +718,34 @@ const CubePage: React.FC = () => {
                 cursor: "pointer",
               }}
             >
-              {/* Mini canvas thumbnail */}
               <div
                 style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 6,
+                  width: 36, height: 36, borderRadius: 6,
                   background: "var(--mc-surface2)",
                   border: "1px solid var(--mc-border)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 16,
-                  flexShrink: 0,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 16, flexShrink: 0,
                 }}
               >
                 {face.emoji}
               </div>
               <div className="flex-1" style={{ minWidth: 0 }}>
-                <div
-                  style={{
-                    fontFamily: "'Space Mono', monospace",
-                    fontSize: 8.5,
-                    fontWeight: 700,
-                    color: "var(--mc-text)",
-                    marginBottom: 2,
-                  }}
-                >
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8.5, fontWeight: 700, color: "var(--mc-text)", marginBottom: 2 }}>
                   {face.name}
                 </div>
-                <div
-                  style={{
-                    fontFamily: "'Space Mono', monospace",
-                    fontSize: 7,
-                    color: "var(--mc-muted)",
-                    marginBottom: 4,
-                  }}
-                >
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, color: "var(--mc-muted)", marginBottom: 4 }}>
                   {face.photoUrls.length} photos
                 </div>
-                {/* Accent progress bar */}
-                <div
-                  style={{
-                    height: 2,
-                    borderRadius: 1,
-                    background: "rgba(255,255,255,0.04)",
-                    overflow: "hidden",
-                  }}
-                >
-                  <div
-                    style={{
-                      height: "100%",
-                      width: `${barWidth}%`,
-                      background: face.accentColour,
-                      borderRadius: 1,
-                      transition: "width 0.3s ease",
-                    }}
-                  />
+                <div style={{ height: 2, borderRadius: 1, background: "rgba(255,255,255,0.04)", overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${barWidth}%`, background: face.accentColour, borderRadius: 1, transition: "width 0.3s ease" }} />
                 </div>
               </div>
             </button>
           );
         })}
 
-        {faces.length === 0 && (
-          <p
-            className="px-4 mt-4"
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}
-          >
+        {currentFaces.length === 0 && (
+          <p className="px-4 mt-4" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}>
             No faces yet. Upload photos at /build to create your cube.
           </p>
         )}
@@ -453,35 +755,23 @@ const CubePage: React.FC = () => {
       <aside
         className="mc-panel fixed right-0 overflow-y-auto"
         style={{
-          top: 50,
+          top: depth === 0 ? 84 : 50,
           bottom: 0,
           width: 240,
           zIndex: 50,
           borderLeft: "1px solid var(--mc-border)",
           padding: 16,
+          transition: "top 200ms ease",
         }}
       >
         {activeFace ? (
           <>
-            <p className="label-text mb-1" style={{ fontSize: 7, letterSpacing: 3 }}>
-              ACTIVE FACE
-            </p>
-            <h2
-              className="font-heading"
-              style={{
-                fontSize: 28,
-                letterSpacing: 2,
-                color: activeFace.accentColour,
-                marginBottom: 4,
-              }}
-            >
+            <p className="label-text mb-1" style={{ fontSize: 7, letterSpacing: 3 }}>ACTIVE FACE</p>
+            <h2 className="font-heading" style={{ fontSize: 28, letterSpacing: 2, color: activeFace.accentColour, marginBottom: 4 }}>
               {activeFace.emoji} {activeFace.name}
             </h2>
 
-            {/* 3×3 photo grid */}
-            <div
-              className="grid grid-cols-3 gap-1.5 mt-4"
-            >
+            <div className="grid grid-cols-3 gap-1.5 mt-4">
               {Array.from({ length: 9 }).map((_, i) => {
                 const url = activeFace.photoUrls[i];
                 return (
@@ -499,30 +789,16 @@ const CubePage: React.FC = () => {
               })}
             </div>
 
-            {/* Enter button */}
-            <button
-              className="mc-btn-primary w-full mt-4"
-              style={{ padding: "12px 20px" }}
-            >
+            <button className="mc-btn-primary w-full mt-4" style={{ padding: "12px 20px" }}>
               ENTER THIS MEMORY →
             </button>
 
-            {/* Photo count */}
-            <p
-              className="mt-3"
-              style={{
-                fontFamily: "'Space Mono', monospace",
-                fontSize: 8,
-                color: "var(--mc-muted)",
-              }}
-            >
+            <p className="mt-3" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}>
               {activeFace.photoUrls.length} photos in this face
             </p>
           </>
         ) : (
-          <p
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}
-          >
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}>
             Select a face to see details.
           </p>
         )}
@@ -531,14 +807,9 @@ const CubePage: React.FC = () => {
       {/* ── HUD HINTS ── */}
       <div
         className="fixed flex gap-2"
-        style={{
-          bottom: 20,
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 50,
-        }}
+        style={{ bottom: 20, left: "50%", transform: "translateX(-50%)", zIndex: 50 }}
       >
-        {["DRAG rotate", "CLICK select", "DBL drill in"].map((hint) => (
+        {hudHints.map((hint) => (
           <div
             key={hint}
             style={{
