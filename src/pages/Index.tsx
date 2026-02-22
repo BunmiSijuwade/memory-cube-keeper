@@ -112,8 +112,7 @@ const photoCache: Record<string, string[]> = {};
 
 async function fetchPexelsPhotos(query: string, count = 8): Promise<string[]> {
   try {
-    const apiKey = import.meta.env.VITE_PEXELS_API_KEY;
-    if (!apiKey) return [];
+    const apiKey = 'YOUR_ACTUAL_KEY_HERE';
     const response = await fetch(
       `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=${count}&orientation=square`,
       { headers: { Authorization: apiKey } }
