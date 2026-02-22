@@ -282,3 +282,20 @@ body::before {
 .demo-right::-webkit-scrollbar {
   display: none;
 }
+
+.demo-left {
+  position: relative;
+}
+
+.demo-left::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, transparent, rgba(9,8,26,0.95));
+  pointer-events: none;
+  display: block;
+  flex-shrink: 0;
+}

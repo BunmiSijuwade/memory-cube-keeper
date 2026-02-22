@@ -774,7 +774,7 @@ const DemoCube: React.FC = () => {
         opacity: cubeOpacity,
       }}>
         {/* ── LEFT PANEL — face list ── */}
-        <div className="demo-left-panel" style={{
+        <div className="demo-left-panel demo-left" style={{
           width: 220,
           background: "var(--mc-panel)",
           backdropFilter: "blur(20px)",
