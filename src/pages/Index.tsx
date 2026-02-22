@@ -1183,10 +1183,10 @@ const Index: React.FC = () => {
       {/* ── HERO SECTION ── */}
       <section style={{ position: "relative", zIndex: 10, minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>
 
-        {/* Top-left floating panel — LIVE GLOBE */}
+        {/* Bottom-left floating panel — LIVE GLOBE */}
         <div className="hero-floating-panel" style={{
           position: "absolute",
-          top: 80,
+          bottom: 140,
           left: 28,
           pointerEvents: "auto",
           background: "rgba(9,8,26,0.85)",
@@ -1196,7 +1196,7 @@ const Index: React.FC = () => {
           minWidth: 180,
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#3DFFC0", display: "inline-block" }} />
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#3DFFC0", display: "inline-block", animation: "livePulse 2s ease-in-out infinite" }} />
             <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "rgba(226,216,245,0.45)", textTransform: "uppercase" }}>LIVE GLOBE</span>
           </div>
           {[
@@ -1211,10 +1211,10 @@ const Index: React.FC = () => {
           ))}
         </div>
 
-        {/* Top-right floating panel — DEMO MEMORIES */}
+        {/* Bottom-right floating panel — DEMO MEMORIES */}
         <div className="hero-floating-panel" style={{
           position: "absolute",
-          top: 80,
+          bottom: 140,
           right: 28,
           pointerEvents: "auto",
           background: "rgba(9,8,26,0.85)",
