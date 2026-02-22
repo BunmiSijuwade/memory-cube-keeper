@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { useCube, CubeFace } from "@/context/CubeContext";
 import { paintArt, PaletteKey } from "@/lib/artEngine";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Share2 } from "lucide-react";
 import ShareModal from "@/components/ShareModal";
 import Lightbox, { LightboxPhoto } from "@/components/Lightbox";
@@ -81,6 +82,12 @@ const CubePage: React.FC = () => {
     { id: "1", name: "Alice Chen", photoCount: 12 },
     { id: "2", name: "Bob Kim", photoCount: 8 },
   ]);
+
+  /* Story panel state */
+  const [storyOpen, setStoryOpen] = useState(false);
+  const [storyLoading, setStoryLoading] = useState(false);
+  const [storyText, setStoryText] = useState("");
+  const [storyFaceName, setStoryFaceName] = useState("");
 
   // Sync root faces from context
   useEffect(() => {
@@ -614,6 +621,31 @@ const CubePage: React.FC = () => {
   const activeFace = selectedFace || (currentFaces.length > 0 ? currentFaces[0] : null);
   const maxPhotos = Math.max(...currentFaces.map((f) => f.photoUrls.length), 1);
 
+  /* ── Generate story ── */
+  const generateStory = useCallback(async () => {
+    if (!activeFace) return;
+    setStoryOpen(true);
+    setStoryLoading(true);
+    setStoryText("");
+    setStoryFaceName(activeFace.name);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-story", {
+        body: { faceName: activeFace.name, faceDescription: activeFace.emoji + " " + (activeFace as any).sub || activeFace.name },
+      });
+      if (error) throw error;
+      if (data?.error) {
+        toast.error(data.error);
+        setStoryLoading(false);
+        return;
+      }
+      setStoryText(data.story || "");
+    } catch (e: any) {
+      console.error("Story generation failed:", e);
+      toast.error("Failed to generate story. Please try again.");
+    }
+    setStoryLoading(false);
+  }, [activeFace]);
+
   /* ── Build breadcrumb segments ── */
   const breadcrumbSegments: { label: string; onClick?: () => void }[] = [
     {
@@ -892,6 +924,29 @@ const CubePage: React.FC = () => {
               })}
             </div>
 
+            {/* Story button */}
+            <div style={{ borderTop: "1px solid var(--mc-border)", margin: "16px 0" }} />
+            <button
+              onClick={generateStory}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(192,132,252,0.06)"; e.currentTarget.style.borderColor = "rgba(192,132,252,0.5)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderColor = "rgba(192,132,252,0.25)"; }}
+              style={{
+                width: "100%",
+                background: "transparent",
+                border: "1px solid rgba(192,132,252,0.25)",
+                color: "#C084FC",
+                fontFamily: "'Space Mono', monospace",
+                fontSize: 8,
+                letterSpacing: 1.5,
+                borderRadius: 8,
+                padding: 10,
+                cursor: "pointer",
+                transition: "all 150ms ease",
+              }}
+            >
+              ✦ TELL THE STORY OF THIS MEMORY
+            </button>
+
             <button className="mc-btn-primary w-full mt-4" style={{ padding: "12px 20px" }}>
               ENTER THIS MEMORY →
             </button>
@@ -925,6 +980,129 @@ const CubePage: React.FC = () => {
           </p>
         )}
       </aside>
+
+      {/* ── STORY PANEL ── */}
+      <div
+        style={{
+          position: "fixed",
+          top: depth === 0 ? 84 : 50,
+          bottom: 0,
+          right: storyOpen ? 0 : -320,
+          width: 320,
+          zIndex: 60,
+          background: "#09081A",
+          borderLeft: "1px solid rgba(192,132,252,0.2)",
+          padding: 20,
+          transition: "right 300ms ease",
+          overflowY: "auto",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {/* Header */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
+          <div>
+            <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 3, color: "#C084FC", marginBottom: 8 }}>
+              ✦ MEMORY STORY
+            </p>
+            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, color: activeFace?.accentColour || "#C084FC" }}>
+              {storyFaceName}
+            </p>
+          </div>
+          <button
+            onClick={() => setStoryOpen(false)}
+            onMouseEnter={(e) => { e.currentTarget.style.color = "#E2D8F5"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = "#4A3D6A"; }}
+            style={{ background: "none", border: "none", color: "#4A3D6A", fontSize: 18, cursor: "pointer", padding: 4, lineHeight: 1, transition: "color 150ms ease" }}
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Loading state */}
+        {storyLoading && (
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+            <div style={{ display: "flex", gap: 6 }}>
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: "50%",
+                    background: activeFace?.accentColour || "#C084FC",
+                    animation: `storyDotPulse 1.2s ease-in-out ${i * 0.2}s infinite`,
+                  }}
+                />
+              ))}
+            </div>
+            <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#4A3D6A" }}>
+              Weaving your story...
+            </p>
+          </div>
+        )}
+
+        {/* Story text */}
+        {!storyLoading && storyText && (
+          <div style={{ flex: 1 }}>
+            {storyText.split("\n\n").map((para, i) => (
+              <p
+                key={i}
+                style={{
+                  fontFamily: "'Playfair Display', serif",
+                  fontStyle: "italic",
+                  fontSize: 13,
+                  color: "rgba(226,216,245,0.8)",
+                  lineHeight: 2.2,
+                  marginBottom: 16,
+                }}
+              >
+                {para}
+              </p>
+            ))}
+
+            {/* Actions */}
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 20, borderTop: "1px solid var(--mc-border)", paddingTop: 16 }}>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(storyText);
+                  toast.success("Story copied to clipboard");
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(192,132,252,0.5)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(192,132,252,0.25)"; }}
+                style={{
+                  fontFamily: "'Space Mono', monospace",
+                  fontSize: 8,
+                  letterSpacing: 1.5,
+                  color: "#C084FC",
+                  background: "transparent",
+                  border: "1px solid rgba(192,132,252,0.25)",
+                  borderRadius: 8,
+                  padding: "6px 12px",
+                  cursor: "pointer",
+                  transition: "border-color 150ms ease",
+                }}
+              >
+                SHARE THIS STORY
+              </button>
+              <button
+                onClick={generateStory}
+                style={{
+                  fontFamily: "'Space Mono', monospace",
+                  fontSize: 8,
+                  color: "#4A3D6A",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+              >
+                ✦ REGENERATE
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* ── Contributor Banner (non-owners) ── */}
       {userRole !== "owner" && contributors.length > 0 && (
