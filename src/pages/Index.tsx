@@ -521,7 +521,7 @@ const DemoCube: React.FC = () => {
   return (
     <>
       {/* ── Cluster switcher pills ── */}
-      <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32, flexWrap: "wrap" }}>
+      <div className="cluster-switcher" style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32, flexWrap: "wrap" }}>
         {CLUSTER_PILLS.map((p) => {
           const isActive = activeCluster === p.key;
           return (
@@ -548,7 +548,7 @@ const DemoCube: React.FC = () => {
       </div>
 
       {/* ── Three-panel layout ── */}
-      <div style={{
+      <div className="demo-layout" style={{
         display: "flex",
         maxWidth: 1100,
         margin: "0 auto",
@@ -560,7 +560,7 @@ const DemoCube: React.FC = () => {
         opacity: cubeOpacity,
       }}>
         {/* ── LEFT PANEL — face list ── */}
-        <div style={{
+        <div className="demo-left-panel" style={{
           width: 220,
           background: "var(--mc-panel)",
           backdropFilter: "blur(20px)",
@@ -662,6 +662,7 @@ const DemoCube: React.FC = () => {
         {/* ── CENTRE — cube canvas ── */}
         <div
           ref={containerRef}
+          className="demo-cube-container"
           style={{
             flex: 1,
             height: 520,
@@ -679,9 +680,9 @@ const DemoCube: React.FC = () => {
             display: "flex",
             gap: 8,
             zIndex: 2,
-          }}>
+          }} className="hud-pills">
             {["DRAG rotate", "CLICK select", "DBL drill in"].map((t) => (
-              <span key={t} style={{
+              <span key={t} className="hud-pill" style={{
                 fontFamily: "'Space Mono', monospace",
                 fontSize: 7,
                 letterSpacing: 1,
@@ -699,7 +700,7 @@ const DemoCube: React.FC = () => {
         </div>
 
         {/* ── RIGHT PANEL — active face detail ── */}
-        <div style={{
+        <div className="demo-right-panel" style={{
           width: 220,
           background: "var(--mc-panel)",
           backdropFilter: "blur(20px)",
@@ -870,7 +871,7 @@ const Index: React.FC = () => {
         }}
       >
         <span className="font-logo" style={{ fontSize: 17 }}>MemoryCube</span>
-        <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+        <div className="topnav-links" style={{ display: "flex", alignItems: "center", gap: 28 }}>
           <a href="#how-it-works" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 2, color: "var(--mc-muted)", textDecoration: "none", cursor: "pointer", transition: "color 150ms ease" }}
             onMouseEnter={(e) => { e.currentTarget.style.color = "var(--mc-text)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.color = "var(--mc-muted)"; }}>
@@ -888,14 +889,14 @@ const Index: React.FC = () => {
       </header>
 
       {/* ── HERO SECTION ── */}
-      <section style={{ position: "relative", zIndex: 10, minHeight: "100vh", display: "flex", alignItems: "center", padding: "0 7vw", pointerEvents: "none" }}>
-        <div style={{ maxWidth: 620, pointerEvents: "auto" }}>
+      <section className="hero-content" style={{ position: "relative", zIndex: 10, minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 7vw", maxWidth: 520, pointerEvents: "none" }}>
+        <div style={{ pointerEvents: "auto" }}>
           <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 5, color: "var(--mc-accent)", marginBottom: 20 }}>
             MEMORIES WORTH EXPLORING
           </p>
-          <h1 style={{
+          <h1 className="hero-headline" style={{
             fontFamily: "'Bebas Neue', sans-serif",
-            fontSize: 88,
+            fontSize: "clamp(42px, 12vw, 88px)",
             letterSpacing: 3,
             lineHeight: 1,
             marginBottom: 24,
@@ -925,10 +926,10 @@ const Index: React.FC = () => {
         <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 4, color: "var(--mc-accent)", marginBottom: 12 }}>
           HOW IT WORKS
         </p>
-        <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 48, letterSpacing: 2, color: "var(--mc-text)", marginBottom: 60 }}>
-          FROM FLAT TO INFINITE
+        <h2 className="how-it-works-headline" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(36px, 4vw, 58px)", letterSpacing: 2, color: "var(--mc-text)", marginBottom: 60 }}>
+          FROM PHOTO LIBRARY TO 3D WORLD
         </h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 24 }}>
+        <div className="how-it-works-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 24 }}>
           {STEPS.map((step) => (
             <div key={step.num} className="mc-card" style={{ padding: 28 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
