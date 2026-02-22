@@ -305,7 +305,7 @@ body::before {
     text-align: center !important;
   }
 
-  /* Canvas — bottom half, contained */
+  /* Canvas — bottom half, contained with subtle glow */
   #hero-canvas, .hero-canvas {
     position: relative !important;
     width: 100% !important;
@@ -313,6 +313,20 @@ body::before {
     display: block !important;
     flex-shrink: 0 !important;
     opacity: 1 !important;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(192,132,252,0.08) 0%,
+      var(--mc-bg) 70%
+    ) !important;
+  }
+
+  /* Ambient glow behind demo cube */
+  .demo-centre, .hero-cube-container {
+    background: radial-gradient(
+      ellipse 80% 60% at 50% 50%,
+      rgba(192,132,252,0.06) 0%,
+      transparent 70%
+    ) !important;
   }
 
   /* FIX 2 — Stats bar */
