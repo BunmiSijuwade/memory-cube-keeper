@@ -489,11 +489,14 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
       group = result.cubeG; pl = result.pl;
     }
 
-    // Mobile adjustments: smaller cube, no drag, gentler rotation
+    // Mobile adjustments: fit cube in 340px container
     if (isMobile) {
-      camera.position.z = 5;
-      group.scale.setScalar(0.65);
+      camera.position.z = 6;
+      group.scale.setScalar(0.7);
       canvas.style.pointerEvents = 'none';
+      renderer.setSize(canvas.clientWidth, 340);
+      camera.aspect = canvas.clientWidth / 340;
+      camera.updateProjectionMatrix();
     }
 
     let isDragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0;
