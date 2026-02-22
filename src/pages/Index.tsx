@@ -935,27 +935,32 @@ const DemoCube: React.FC = () => {
             marginBottom: 16,
           }}>
             {Array.from({ length: 9 }, (_, i) => {
+              if (i === 4) return null; // centre cell handled by face label above
+              const isPhotoSlot = [0, 2, 5, 7].includes(i);
               const facePhotos = photoCache[face.name] || [];
-              const photoUrl = facePhotos[i];
-              const variations = [
-                `linear-gradient(135deg, ${face.colorBg}, ${face.accentColour}30)`,
-                `linear-gradient(45deg, ${face.colorBg}, ${face.accentColour}20)`,
-                `radial-gradient(circle at 30% 40%, ${face.accentColour}35, ${face.colorBg})`,
-                `linear-gradient(180deg, ${face.colorBg}, ${face.accentColour}25)`,
-                `radial-gradient(circle at 70% 60%, ${face.accentColour}28, ${face.colorBg}CC)`,
-                `linear-gradient(225deg, ${face.colorBg}EE, ${face.accentColour}22)`,
-                `radial-gradient(circle at 50% 20%, ${face.accentColour}22, ${face.colorBg})`,
-                `linear-gradient(315deg, ${face.colorBg}, ${face.accentColour}18)`,
-                `radial-gradient(circle at 20% 80%, ${face.accentColour}30, ${face.colorBg}DD)`,
-              ];
+              const photoUrl = facePhotos[Math.floor(i / 2)];
+
               return (
                 <div key={`${activeCluster}-${activeFace}-${i}`} style={{
                   aspectRatio: "1",
                   borderRadius: 6,
-                  background: photoUrl ? `url(${photoUrl}) center/cover` : variations[i % variations.length],
-                  border: `1px solid ${face.accentColour}18`,
                   overflow: "hidden",
-                }} />
+                  border: `1px solid ${face.accentColour}20`,
+                  background: isPhotoSlot && photoUrl
+                    ? "transparent"
+                    : `linear-gradient(135deg, ${face.colorBg}, ${face.accentColour}25)`,
+                }}>
+                  {isPhotoSlot && photoUrl && (
+                    <img
+                      src={photoUrl}
+                      style={{
+                        width: "100%", height: "100%",
+                        objectFit: "cover", display: "block",
+                      }}
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                    />
+                  )}
+                </div>
               );
             })}
           </div>
