@@ -1102,10 +1102,20 @@ const Index: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Set user from existing session without redirecting
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    // Only redirect on a genuinely fresh sign-in (not token refresh or existing session)
+    let hasInitialized = false;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
-      if (event === "SIGNED_IN") {
+      if (event === "SIGNED_IN" && hasInitialized) {
         navigate("/dashboard");
+      }
+      if (event === "INITIAL_SESSION") {
+        hasInitialized = true;
       }
     });
     return () => subscription.unsubscribe();
