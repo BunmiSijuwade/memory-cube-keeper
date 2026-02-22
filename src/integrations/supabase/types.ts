@@ -14,7 +14,169 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      event_access: {
+        Row: {
+          event_id: string | null
+          granted_at: string | null
+          granted_via_token: string | null
+          id: string
+          role: string
+          user_id: string | null
+        }
+        Insert: {
+          event_id?: string | null
+          granted_at?: string | null
+          granted_via_token?: string | null
+          id?: string
+          role: string
+          user_id?: string | null
+        }
+        Update: {
+          event_id?: string | null
+          granted_at?: string | null
+          granted_via_token?: string | null
+          id?: string
+          role?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_access_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          cluster_mode: string | null
+          contribute_enabled: boolean | null
+          created_at: string | null
+          description: string | null
+          id: string
+          name: string
+          owner_id: string | null
+          share_token: string | null
+        }
+        Insert: {
+          cluster_mode?: string | null
+          contribute_enabled?: boolean | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          owner_id?: string | null
+          share_token?: string | null
+        }
+        Update: {
+          cluster_mode?: string | null
+          contribute_enabled?: boolean | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          owner_id?: string | null
+          share_token?: string | null
+        }
+        Relationships: []
+      }
+      faces: {
+        Row: {
+          accent_colour: string | null
+          emoji: string | null
+          event_id: string | null
+          id: string
+          name: string
+          position: number | null
+          sub_description: string | null
+        }
+        Insert: {
+          accent_colour?: string | null
+          emoji?: string | null
+          event_id?: string | null
+          id?: string
+          name: string
+          position?: number | null
+          sub_description?: string | null
+        }
+        Update: {
+          accent_colour?: string | null
+          emoji?: string | null
+          event_id?: string | null
+          id?: string
+          name?: string
+          position?: number | null
+          sub_description?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "faces_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      photos: {
+        Row: {
+          caption: string | null
+          contributor_id: string | null
+          contributor_name: string | null
+          created_at: string | null
+          event_id: string | null
+          face_id: string | null
+          id: string
+          lat: number | null
+          lon: number | null
+          storage_path: string
+          taken_at: string | null
+        }
+        Insert: {
+          caption?: string | null
+          contributor_id?: string | null
+          contributor_name?: string | null
+          created_at?: string | null
+          event_id?: string | null
+          face_id?: string | null
+          id?: string
+          lat?: number | null
+          lon?: number | null
+          storage_path: string
+          taken_at?: string | null
+        }
+        Update: {
+          caption?: string | null
+          contributor_id?: string | null
+          contributor_name?: string | null
+          created_at?: string | null
+          event_id?: string | null
+          face_id?: string | null
+          id?: string
+          lat?: number | null
+          lon?: number | null
+          storage_path?: string
+          taken_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photos_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "photos_face_id_fkey"
+            columns: ["face_id"]
+            isOneToOne: false
+            referencedRelation: "faces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
