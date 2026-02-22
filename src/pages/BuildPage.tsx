@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import { Camera } from "lucide-react";
+import NavBar from "@/components/NavBar";
 
 /* ── Cluster mode options ── */
 const MODES: { key: ClusterMode; emoji: string; label: string; desc: string }[] = [
@@ -283,12 +284,9 @@ const BuildPage: React.FC = () => {
 
   /* ── UPLOAD STATE ── */
   return (
-    <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4" style={{ background: "var(--mc-bg)" }}>
+    <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 pt-16" style={{ background: "var(--mc-bg)" }}>
+      <NavBar />
       <div style={{ maxWidth: 560, width: "100%" }}>
-        {/* Logo */}
-        <p className="font-logo mb-10 text-center cursor-pointer" style={{ fontSize: 18 }} onClick={() => navigate("/")}>
-          MemoryCube
-        </p>
 
         {/* Eyebrow + headline */}
         <p className="label-text mb-2 text-center" style={{ letterSpacing: 5 }}>
