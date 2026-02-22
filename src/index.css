@@ -231,15 +231,17 @@ body::before {
     border-radius: 0 0 12px 12px !important;
   }
   .cluster-switcher {
-    overflow-x: auto;
-    flex-wrap: nowrap !important;
-    justify-content: flex-start;
-    padding: 0 24px;
-    scrollbar-width: none;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
     gap: 8px !important;
+    padding: 0 16px !important;
+    overflow: visible !important;
   }
-  .cluster-switcher::-webkit-scrollbar {
-    display: none;
+  .cluster-pill {
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 8px !important;
+    padding: 10px 8px !important;
   }
   .hero-headline {
     font-size: 44px !important;
@@ -257,13 +259,8 @@ body::before {
   .topnav-links {
     display: none !important;
   }
-  .hud-pills {
-    gap: 4px !important;
-    bottom: 12px !important;
-  }
-  .hud-pill {
-    font-size: 9px !important;
-    padding: 5px 10px !important;
+  .hud-pills, .hud, [class*="hud"] {
+    display: none !important;
   }
 
   /* FIX 1 — Hero section: stack vertically, no overlap */
