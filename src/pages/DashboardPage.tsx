@@ -48,8 +48,8 @@ const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="relative z-10 min-h-screen px-4 pt-16 pb-12" style={{ background: "var(--mc-bg)" }}>
-      <NavBar />
+    <div className="relative z-10 min-h-screen px-4 pt-20 pb-12" style={{ background: "var(--mc-bg)" }}>
+      <NavBar breadcrumb={[{ label: "HOME", path: "/" }, { label: "MY CUBES" }]} />
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
 
         <div className="flex items-center justify-between mb-6">

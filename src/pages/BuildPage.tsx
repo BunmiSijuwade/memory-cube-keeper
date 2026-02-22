@@ -284,8 +284,8 @@ const BuildPage: React.FC = () => {
 
   /* ── UPLOAD STATE ── */
   return (
-    <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 pt-16" style={{ background: "var(--mc-bg)" }}>
-      <NavBar />
+    <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 pt-20" style={{ background: "var(--mc-bg)" }}>
+      <NavBar breadcrumb={[{ label: "HOME", path: "/" }, { label: "MY CUBES", path: "/dashboard" }, { label: "BUILD NEW CUBE" }]} />
       <div style={{ maxWidth: 560, width: "100%" }}>
 
         {/* Eyebrow + headline */}
