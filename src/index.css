@@ -163,6 +163,11 @@ body::before {
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
 }
 
+@keyframes storyDotPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
 .mc-ring {
   position: absolute;
   top: 50%;
