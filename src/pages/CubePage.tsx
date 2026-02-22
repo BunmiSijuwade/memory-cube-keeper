@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import { useParams } from "react-router-dom";
 import * as THREE from "three";
 import { useCube, CubeFace } from "@/context/CubeContext";
 import { paintArt, PaletteKey } from "@/lib/artEngine";
@@ -55,8 +56,61 @@ function generateSubFaces(parentFace: CubeFace): CubeFace[] {
 }
 
 const CubePage: React.FC = () => {
+  const { id: cubeId } = useParams<{ id: string }>();
   const { faces: ctxFaces } = useCube();
-  const faces = ctxFaces.length > 0 ? ctxFaces : DEMO_FACES;
+
+  /* ── DB-loaded photo URLs ── */
+  const [dbPhotoUrls, setDbPhotoUrls] = useState<string[]>([]);
+  const [dbCubeName, setDbCubeName] = useState("");
+  const [dbLoading, setDbLoading] = useState(!!cubeId);
+
+  /* Fetch cube from DB when cubeId is present */
+  useEffect(() => {
+    if (!cubeId) { setDbLoading(false); return; }
+    const fetchCube = async () => {
+      const { data, error } = await supabase
+        .from("cubes")
+        .select("*")
+        .eq("id", cubeId)
+        .single();
+      if (error || !data) {
+        console.error("Failed to fetch cube:", error);
+        toast.error("Cube not found");
+        setDbLoading(false);
+        return;
+      }
+      const cube = data as any;
+      setDbCubeName(cube.name || "");
+      setDbPhotoUrls(cube.photos || []);
+      setDbLoading(false);
+    };
+    fetchCube();
+  }, [cubeId]);
+
+  /* Build faces from DB photos or context */
+  const buildFacesFromPhotos = useCallback((urls: string[]): CubeFace[] => {
+    const faceNames = ["Front", "Back", "Left", "Right", "Top", "Bottom"];
+    const emojis = ["🌅", "🏔️", "🌊", "🌸", "🌙", "⭐"];
+    const colours = ["#C084FC", "#3DFFC0", "#5BA8FF", "#FF6B9D", "#FCD34D", "#FF7A3D"];
+    return faceNames.map((name, i) => ({
+      id: crypto.randomUUID(),
+      name,
+      emoji: emojis[i],
+      accentColour: colours[i],
+      position: i,
+      photoUrls: urls.slice(
+        Math.floor((i / 6) * urls.length),
+        Math.floor(((i + 1) / 6) * urls.length)
+      ),
+    }));
+  }, []);
+
+  const faces = dbPhotoUrls.length > 0
+    ? buildFacesFromPhotos(dbPhotoUrls)
+    : ctxFaces.length > 0
+    ? ctxFaces
+    : DEMO_FACES;
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selectedFace, setSelectedFace] = useState<CubeFace | null>(null);
   const faceMeshesRef = useRef<THREE.Mesh[]>([]);
@@ -89,7 +143,7 @@ const CubePage: React.FC = () => {
   const [storyText, setStoryText] = useState("");
   const [storyFaceName, setStoryFaceName] = useState("");
 
-  // Sync root faces from context
+  // Sync root faces from context or DB
   useEffect(() => {
     if (depth === 0) setCurrentFaces(faces);
   }, [faces, depth]);

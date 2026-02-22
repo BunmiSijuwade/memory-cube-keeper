@@ -7,6 +7,7 @@ import { CubeProvider } from "@/context/CubeContext";
 import Index from "./pages/Index";
 import BuildPage from "./pages/BuildPage";
 import CubePage from "./pages/CubePage";
+import DashboardPage from "./pages/DashboardPage";
 import EventPage from "./pages/EventPage";
 import NotFound from "./pages/NotFound";
 
@@ -23,6 +24,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/build" element={<BuildPage />} />
             <Route path="/cube" element={<CubePage />} />
+            <Route path="/cube/:id" element={<CubePage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/event/:token" element={<EventPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
