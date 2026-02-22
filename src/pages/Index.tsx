@@ -1104,23 +1104,23 @@ const Index: React.FC = () => {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
-    });
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
+      if (session?.user) {
+        navigate("/dashboard");
+      }
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [navigate]);
 
   const handleSignIn = async () => {
     const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: window.location.origin + "/dashboard",
     });
     if (error) console.error("Sign-in error:", error);
   };
 
   const handleGetStarted = () => {
     if (user) {
-      navigate("/build");
+      navigate("/dashboard");
     } else {
       handleSignIn();
     }

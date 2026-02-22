@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 import { useCube, CubeFace } from "@/context/CubeContext";
 import { paintArt, PaletteKey } from "@/lib/artEngine";
@@ -24,15 +24,7 @@ const CLUSTER_MODES = [
   { key: "people", emoji: "🫂", label: "PEOPLE", accent: "#3DFFC0" },
 ] as const;
 
-/* ── Demo faces fallback ── */
-const DEMO_FACES: CubeFace[] = [
-  { id: "demo-1", name: "SHINJUKU",  emoji: "🏙️", accentColour: "#C084FC", position: 0, photoUrls: [] },
-  { id: "demo-2", name: "ASAKUSA",   emoji: "⛩️", accentColour: "#FF7A3D", position: 1, photoUrls: [] },
-  { id: "demo-3", name: "SHIBUYA",   emoji: "🚦", accentColour: "#5BA8FF", position: 2, photoUrls: [] },
-  { id: "demo-4", name: "YANAKA",    emoji: "🐱", accentColour: "#3DFFC0", position: 3, photoUrls: [] },
-  { id: "demo-5", name: "AKIHABARA", emoji: "🎮", accentColour: "#FCD34D", position: 4, photoUrls: [] },
-  { id: "demo-6", name: "HAMARIKYU", emoji: "🌸", accentColour: "#FF6B9D", position: 5, photoUrls: [] },
-];
+/* No demo faces — cubes always loaded from DB */
 
 /* ── Drill-in scale frames ── */
 const SCALE_FRAMES = [1.0, 1.28, 1.62, 1.95, 2.22, 2.42, 2.54, 2.60];
@@ -57,6 +49,7 @@ function generateSubFaces(parentFace: CubeFace): CubeFace[] {
 
 const CubePage: React.FC = () => {
   const { id: cubeId } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { faces: ctxFaces } = useCube();
 
   /* ── DB-loaded photo URLs ── */
@@ -72,11 +65,11 @@ const CubePage: React.FC = () => {
         .from("cubes")
         .select("*")
         .eq("id", cubeId)
-        .single();
+        .maybeSingle();
       if (error || !data) {
         console.error("Failed to fetch cube:", error);
         toast.error("Cube not found");
-        setDbLoading(false);
+        navigate("/dashboard");
         return;
       }
       const cube = data as any;
@@ -85,7 +78,7 @@ const CubePage: React.FC = () => {
       setDbLoading(false);
     };
     fetchCube();
-  }, [cubeId]);
+  }, [cubeId, navigate]);
 
   /* Build faces from DB photos or context */
   const buildFacesFromPhotos = useCallback((urls: string[]): CubeFace[] => {
@@ -109,7 +102,7 @@ const CubePage: React.FC = () => {
     ? buildFacesFromPhotos(dbPhotoUrls)
     : ctxFaces.length > 0
     ? ctxFaces
-    : DEMO_FACES;
+    : [];
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selectedFace, setSelectedFace] = useState<CubeFace | null>(null);

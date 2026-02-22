@@ -82,7 +82,7 @@ const DashboardPage: React.FC = () => {
             }}
           >
             <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 12, color: "var(--mc-muted)", marginBottom: 12 }}>
-              No cubes yet
+              You haven't built any cube yet
             </p>
             <button
               onClick={() => navigate("/build")}
