@@ -50,12 +50,12 @@ const LAGOS_CLUSTERS: Record<string, FaceData[]> = {
     { name:'LATE NIGHT', emoji:'🌙', accentColour:'#5BA8FF', colorBg:'#051428', sub:'After midnight · Still moving',        count:18 },
   ],
   people: [
-    { name:'FAMILY',     emoji:'👨‍👩‍👧', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Sunday gatherings · Loud · Love',    count:29 },
-    { name:'FRIENDS',    emoji:'👥', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Your people · Inside jokes · Home',    count:34 },
-    { name:'STRANGERS',  emoji:'👁️', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Faces in the market · Fleeting',      count:21 },
-    { name:'ELDERS',     emoji:'👴', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'Wisdom · Stories · The before times',  count:16 },
-    { name:'CHILDREN',   emoji:'👶', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Future Lagos · Joy without context',   count:19 },
-    { name:'SOLO',       emoji:'🚶', accentColour:'#C084FC', colorBg:'#140a28', sub:'Just you · The city as mirror',        count:14 },
+    { name:'FAMILY',     emoji:'🏠', accentColour:'#FF6B9D', colorBg:'#1e0518', sub:'Sunday gatherings · Loud · Love',    count:29, subLabels:['SUNDAY','GATHERING','LOVE'] },
+    { name:'FRIENDS',    emoji:'🫂', accentColour:'#3DFFC0', colorBg:'#001a12', sub:'Your people · Inside jokes · Home',    count:34, subLabels:['YOUR PEOPLE','INSIDE JOKES'] },
+    { name:'STRANGERS',  emoji:'🌍', accentColour:'#5BA8FF', colorBg:'#051428', sub:'Faces in the market · Fleeting',      count:21, subLabels:['FLEETING','FACES','WORLD'] },
+    { name:'ELDERS',     emoji:'🌳', accentColour:'#FCD34D', colorBg:'#1a1400', sub:'Wisdom · Stories · The before times',  count:16, subLabels:['WISDOM','STORIES','BEFORE'] },
+    { name:'CHILDREN',   emoji:'🌱', accentColour:'#FF7A3D', colorBg:'#1a0800', sub:'Future Lagos · Joy without context',   count:19, subLabels:['FUTURE','JOY','GROWTH'] },
+    { name:'SOLO',       emoji:'🪞', accentColour:'#C084FC', colorBg:'#140a28', sub:'Just you · The city as mirror',        count:14, subLabels:['JUST YOU','MIRROR','ALONE'] },
   ],
 };
 
@@ -64,7 +64,7 @@ const CLUSTER_PILLS: { key: string; label: string; emoji: string; accent: string
   { key: 'mood',          label: 'MOOD',          emoji: '🎭', accent: '#FF6B9D' },
   { key: 'food',          label: 'FOOD',          emoji: '🍜', accent: '#FCD34D' },
   { key: 'timeofday',     label: 'TIME OF DAY',   emoji: '🌅', accent: '#5BA8FF' },
-  { key: 'people',        label: 'PEOPLE',        emoji: '👥', accent: '#3DFFC0' },
+  { key: 'people',        label: 'PEOPLE',        emoji: '🫂', accent: '#3DFFC0' },
 ];
 
 /* ── Unsplash photo maps ── */

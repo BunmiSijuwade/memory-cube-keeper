@@ -20,7 +20,7 @@ const CLUSTER_MODES = [
   { key: "mood", emoji: "🎭", label: "MOOD", accent: "#FF6B9D" },
   { key: "food", emoji: "🍜", label: "FOOD", accent: "#FCD34D" },
   { key: "time", emoji: "🌅", label: "TIME OF DAY", accent: "#5BA8FF" },
-  { key: "people", emoji: "👥", label: "PEOPLE", accent: "#3DFFC0" },
+  { key: "people", emoji: "🫂", label: "PEOPLE", accent: "#3DFFC0" },
 ] as const;
 
 /* ── Demo faces fallback ── */
