@@ -1159,65 +1159,6 @@ const Index: React.FC = () => {
       {/* ── HERO SECTION ── */}
       <section style={{ position: "relative", zIndex: 10, minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>
 
-        {/* Bottom-left floating panel — LIVE GLOBE */}
-        <div className="hero-floating-panel" style={{
-          position: "absolute",
-          bottom: 32,
-          left: 32,
-          top: "auto",
-          right: "auto",
-          zIndex: 20,
-          pointerEvents: "auto",
-          background: "rgba(9,8,26,0.88)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 10,
-          padding: "14px 18px",
-          backdropFilter: "blur(20px)",
-          minWidth: 210,
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#3DFFC0", display: "inline-block", animation: "livePulse 2s ease-in-out infinite" }} />
-            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "rgba(226,216,245,0.45)", textTransform: "uppercase" }}>LIVE GLOBE</span>
-          </div>
-          {[
-            { label: 'Locations mapped', value: '6' },
-            { label: 'Photos loaded', value: '47' },
-            { label: 'Years covered', value: '2017–2024' },
-          ].map((row) => (
-            <div key={row.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "rgba(226,216,245,0.4)" }}>{row.label}</span>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#ffffff", fontWeight: 700 }}>{row.value}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom-right floating panel — DEMO MEMORIES */}
-        <div className="hero-floating-panel" style={{
-          position: "absolute",
-          bottom: 40,
-          right: 32,
-          zIndex: 20,
-          pointerEvents: "auto",
-          background: "rgba(9,8,26,0.85)",
-          border: "1px solid var(--mc-border)",
-          borderRadius: 10,
-          padding: "14px 18px",
-          minWidth: 220,
-        }}>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "rgba(226,216,245,0.45)", textTransform: "uppercase", display: "block", marginBottom: 12 }}>DEMO MEMORIES</span>
-          {[
-            { city: 'Lagos, 2024', detail: '97 photos', color: '#3DFFC0' },
-            { city: 'Tokyo, 2022', detail: '189 photos', color: '#C084FC' },
-            { city: 'NYC, 2023', detail: '521 photos', color: '#FCD34D' },
-            { city: 'London, 2021', detail: '213 photos', color: '#FF6B9D' },
-          ].map((row) => (
-            <div key={row.city} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: row.color, display: "inline-block", flexShrink: 0 }} />
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#ffffff" }}>{row.city}</span>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "rgba(226,216,245,0.4)", marginLeft: "auto" }}>{row.detail}</span>
-            </div>
-          ))}
-        </div>
 
         {/* Hero content — left aligned */}
         <div className="hero-content" style={{
@@ -1297,6 +1238,70 @@ const Index: React.FC = () => {
           </div>
         </div>
 
+      </section>
+      {/* ── STATS BAR ── */}
+      <section style={{
+        position: "relative",
+        zIndex: 10,
+        width: "100%",
+        background: "rgba(9,8,26,0.95)",
+        borderTop: "1px solid rgba(255,255,255,0.06)",
+        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        padding: "24px 7vw",
+        display: "grid",
+        gridTemplateColumns: "1fr 1px 1fr",
+        gap: "0 40px",
+        alignItems: "center",
+      }}>
+        {/* LEFT — LIVE GLOBE */}
+        <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{
+              width: 7, height: 7, borderRadius: "50%",
+              background: "#3DFFC0", boxShadow: "0 0 8px #3DFFC0",
+              flexShrink: 0, animation: "livePulse 2s ease-in-out infinite",
+            }} />
+            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "#3DFFC0", textTransform: "uppercase" }}>
+              Live Globe
+            </span>
+          </div>
+          <div style={{ display: "flex", gap: 24 }}>
+            {[
+              { label: 'Locations', value: '6' },
+              { label: 'Photos', value: '47' },
+              { label: 'Years', value: '2017–2024' },
+            ].map(({ label, value }) => (
+              <div key={label} style={{ textAlign: "center" }}>
+                <div style={{ fontSize: 14, color: "#fff", fontWeight: 700, fontFamily: "'Space Mono', monospace" }}>{value}</div>
+                <div style={{ fontSize: 7, letterSpacing: 2, color: "rgba(226,216,245,0.3)", textTransform: "uppercase", marginTop: 2 }}>{label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* DIVIDER */}
+        <div style={{ width: 1, height: 40, background: "rgba(255,255,255,0.06)" }} />
+
+        {/* RIGHT — DEMO MEMORIES */}
+        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 3, color: "rgba(226,216,245,0.3)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+            Demo Memories
+          </span>
+          <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+            {[
+              { city: 'Lagos, 2024', count: '97', color: '#3DFFC0' },
+              { city: 'Tokyo, 2022', count: '189', color: '#C084FC' },
+              { city: 'NYC, 2023', count: '521', color: '#FCD34D' },
+              { city: 'London, 2021', count: '213', color: '#FF6B9D' },
+            ].map(({ city, count, color }) => (
+              <div key={city} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ width: 6, height: 6, borderRadius: "50%", background: color, boxShadow: `0 0 6px ${color}99`, flexShrink: 0 }} />
+                <span style={{ fontSize: 9, color: "#fff", fontFamily: "'Space Mono', monospace", whiteSpace: "nowrap" }}>{city}</span>
+                <span style={{ fontSize: 9, color: "rgba(226,216,245,0.3)", fontFamily: "'Space Mono', monospace" }}>{count} photos</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* ── HOW IT WORKS ── */}
