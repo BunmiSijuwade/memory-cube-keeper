@@ -729,6 +729,7 @@ const CubePage: React.FC = () => {
       {/* ── TOPBAR ── */}
       <NavBar
         showBack
+        breadcrumb={[{ label: "HOME", path: "/" }, { label: "MY CUBES", path: "/dashboard" }, { label: "VIEWING CUBE" }]}
         center={
           <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(226,216,245,0.45)" }}>
             {breadcrumbSegments.map((seg, i) => {
