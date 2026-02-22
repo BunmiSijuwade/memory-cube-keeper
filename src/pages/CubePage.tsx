@@ -265,7 +265,7 @@ const CubePage: React.FC = () => {
         centerText.style.cssText = "position:fixed;inset:0;z-index:201;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 150ms ease;";
         centerText.innerHTML = `
           <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:4px;color:#C084FC;text-shadow:0 0 30px rgba(192,132,252,0.5);">${face.name}</div>
-          <div style="font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:#4A3D6A;margin-top:8px;">ENTERING ${face.name.toUpperCase()}</div>
+          <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:rgba(226,216,245,0.45);margin-top:8px;">ENTERING ${face.name.toUpperCase()}</div>
         `;
         document.body.appendChild(centerText);
         requestAnimationFrame(() => {
@@ -694,7 +694,7 @@ const CubePage: React.FC = () => {
         <span className="font-logo" style={{ fontSize: 15 }}>MemoryCube</span>
 
         {/* Breadcrumb */}
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 2 }}>
+        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, color: "rgba(226,216,245,0.45)" }}>
           {breadcrumbSegments.map((seg, i) => {
             const isLast = i === breadcrumbSegments.length - 1;
             return (
@@ -723,7 +723,7 @@ const CubePage: React.FC = () => {
             <button
               onClick={drillOut}
               className="mc-btn-primary"
-              style={{ padding: "4px 12px", fontSize: 7 }}
+              style={{ padding: "4px 12px", fontSize: 9 }}
             >
               ← BACK
             </button>
@@ -782,7 +782,7 @@ const CubePage: React.FC = () => {
                   padding: "4px 12px",
                   borderRadius: 12,
                   fontFamily: "'Space Mono', monospace",
-                  fontSize: 7.5,
+                  fontSize: 9,
                   letterSpacing: 1,
                   border: `1px solid ${isActive ? mode.accent + "66" : "var(--mc-border)"}`,
                   background: isActive ? mode.accent + "1F" : "transparent",
@@ -811,7 +811,7 @@ const CubePage: React.FC = () => {
           transition: "top 200ms ease",
         }}
       >
-        <p className="label-text px-4 mb-3" style={{ fontSize: 7, letterSpacing: 3 }}>
+        <p className="label-text px-4 mb-3" style={{ fontSize: 9, letterSpacing: 3, color: "rgba(226,216,245,0.45)" }}>
           {depth === 0 ? `YOUR CUBE · ${currentFaces.length} FACES` : `DEPTH ${depth} · ${currentFaces.length} SUB-FACES`}
         </p>
 
@@ -841,10 +841,10 @@ const CubePage: React.FC = () => {
                 {face.emoji}
               </div>
               <div className="flex-1" style={{ minWidth: 0 }}>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8.5, fontWeight: 700, color: "var(--mc-text)", marginBottom: 2 }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, fontWeight: 700, color: "var(--mc-text)", marginBottom: 2 }}>
                   {face.name}
                 </div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, color: "var(--mc-muted)", marginBottom: 4 }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "rgba(226,216,245,0.4)", marginBottom: 4 }}>
                   {face.photoUrls.length} photos
                 </div>
                 <div style={{ height: 2, borderRadius: 1, background: "rgba(255,255,255,0.04)", overflow: "hidden" }}>
@@ -856,7 +856,7 @@ const CubePage: React.FC = () => {
         })}
 
         {currentFaces.length === 0 && (
-          <p className="px-4 mt-4" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}>
+          <p className="px-4 mt-4" style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "rgba(226,216,245,0.5)" }}>
             No faces yet. Upload photos at /build to create your cube.
           </p>
         )}
@@ -877,7 +877,7 @@ const CubePage: React.FC = () => {
       >
         {activeFace ? (
           <>
-            <p className="label-text mb-1" style={{ fontSize: 7, letterSpacing: 3 }}>ACTIVE FACE</p>
+            <p className="label-text mb-1" style={{ fontSize: 9, letterSpacing: 3, color: "rgba(226,216,245,0.45)" }}>ACTIVE FACE</p>
             <h2 className="font-heading" style={{ fontSize: 28, letterSpacing: 2, color: activeFace.accentColour, marginBottom: 4 }}>
               {activeFace.emoji} {activeFace.name}
             </h2>
@@ -936,7 +936,7 @@ const CubePage: React.FC = () => {
                 border: "1px solid rgba(192,132,252,0.25)",
                 color: "#C084FC",
                 fontFamily: "'Space Mono', monospace",
-                fontSize: 8,
+                fontSize: 9,
                 letterSpacing: 1.5,
                 borderRadius: 8,
                 padding: 10,
@@ -951,7 +951,7 @@ const CubePage: React.FC = () => {
               ENTER THIS MEMORY →
             </button>
 
-            <p className="mt-3" style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}>
+            <p className="mt-3" style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "rgba(226,216,245,0.5)" }}>
               {activeFace.photoUrls.length} photos in this face
             </p>
 
@@ -961,7 +961,7 @@ const CubePage: React.FC = () => {
                 onClick={() => setContributorsPanelOpen(true)}
                 style={{
                   fontFamily: "'Space Mono', monospace",
-                  fontSize: 8,
+                  fontSize: 9,
                   color: "var(--mc-green)",
                   background: "none",
                   border: "none",
@@ -975,7 +975,7 @@ const CubePage: React.FC = () => {
             )}
           </>
         ) : (
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)" }}>
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "rgba(226,216,245,0.5)" }}>
             Select a face to see details.
           </p>
         )}
@@ -1002,7 +1002,7 @@ const CubePage: React.FC = () => {
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
           <div>
-            <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 7, letterSpacing: 3, color: "#C084FC", marginBottom: 8 }}>
+            <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, letterSpacing: 3, color: "#C084FC", marginBottom: 8 }}>
               ✦ MEMORY STORY
             </p>
             <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, color: activeFace?.accentColour || "#C084FC" }}>
@@ -1036,7 +1036,7 @@ const CubePage: React.FC = () => {
                 />
               ))}
             </div>
-            <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#4A3D6A" }}>
+            <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "rgba(226,216,245,0.4)" }}>
               Weaving your story...
             </p>
           </div>
@@ -1072,7 +1072,7 @@ const CubePage: React.FC = () => {
                 onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(192,132,252,0.25)"; }}
                 style={{
                   fontFamily: "'Space Mono', monospace",
-                  fontSize: 8,
+                  fontSize: 9,
                   letterSpacing: 1.5,
                   color: "#C084FC",
                   background: "transparent",
@@ -1089,8 +1089,8 @@ const CubePage: React.FC = () => {
                 onClick={generateStory}
                 style={{
                   fontFamily: "'Space Mono', monospace",
-                  fontSize: 8,
-                  color: "#4A3D6A",
+                  fontSize: 9,
+                  color: "rgba(226,216,245,0.35)",
                   background: "none",
                   border: "none",
                   cursor: "pointer",
@@ -1121,10 +1121,10 @@ const CubePage: React.FC = () => {
               background: "rgba(4,3,12,0.8)",
               border: "1px solid var(--mc-border)",
               fontFamily: "'Space Mono', monospace",
-              fontSize: 7,
-              color: "var(--mc-muted)",
+              fontSize: 11,
+              color: "rgba(226,216,245,0.7)",
               borderRadius: 10,
-              padding: "5px 12px",
+              padding: "6px 14px",
               letterSpacing: 1,
             }}
           >

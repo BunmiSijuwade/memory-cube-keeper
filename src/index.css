@@ -84,8 +84,8 @@ body::before {
     background-color: var(--mc-bg);
     color: var(--mc-text);
     font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    line-height: 1.8;
+    font-size: 12px;
+    line-height: 1.9;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -109,11 +109,11 @@ body::before {
 
 .label-text {
   font-family: 'Space Mono', monospace;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 4px;
   text-transform: uppercase;
-  color: var(--mc-muted);
+  color: rgba(226,216,245,0.45);
 }
 
 /* ── Panel utility ── */
@@ -236,8 +236,8 @@ body::before {
     bottom: 12px !important;
   }
   .hud-pill {
-    font-size: 6px !important;
-    padding: 4px 8px !important;
+    font-size: 9px !important;
+    padding: 5px 10px !important;
   }
 }
 
