@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCube, ClusterMode } from "@/context/CubeContext";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import { Camera } from "lucide-react";
 
@@ -28,20 +29,32 @@ const BuildPage: React.FC = () => {
   const [dragOver, setDragOver] = useState(false);
   const [currentStep, setCurrentStep] = useState(-1);
   const [cubeName, setCubeName] = useState("");
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isAuthed, setIsAuthed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const hasPhotos = photoFiles.length > 0;
   const MAX_THUMBS = 18;
 
-  /* ── Redirect to home if not signed in ── */
+  /* ── Check auth on load ── */
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        toast.error("Please sign in first");
-        navigate("/");
-      }
+      setIsAuthed(!!session?.user);
+      setAuthChecked(true);
     });
-  }, [navigate]);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthed(!!session?.user);
+      setAuthChecked(true);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleGoogleSignIn = async () => {
+    const { error } = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin + "/build",
+    });
+    if (error) console.error("Sign-in error:", error);
+  };
 
   /* ── File handling ── */
   const handleFiles = useCallback(
@@ -224,6 +237,45 @@ const BuildPage: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      </div>
+    );
+  }
+
+  /* ── NOT AUTHED STATE ── */
+  if (authChecked && !isAuthed) {
+    return (
+      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4" style={{ background: "var(--mc-bg)" }}>
+        <div style={{ maxWidth: 400, width: "100%", textAlign: "center" }}>
+          <p className="font-logo mb-6" style={{ fontSize: 18 }}>MemoryCube</p>
+          <h1
+            className="font-heading mb-4"
+            style={{ fontSize: 32, letterSpacing: 3, color: "var(--mc-text)" }}
+          >
+            Sign In to Build
+          </h1>
+          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: "var(--mc-muted)", marginBottom: 24 }}>
+            Sign in with your Google account to start building your cube.
+          </p>
+          <button
+            onClick={handleGoogleSignIn}
+            style={{
+              width: "100%",
+              padding: "14px 32px",
+              borderRadius: 10,
+              border: "none",
+              background: "#C084FC",
+              color: "#140a28",
+              fontFamily: "'Space Mono', monospace",
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: 2,
+              cursor: "pointer",
+              minHeight: 48,
+            }}
+          >
+            CONTINUE WITH GOOGLE →
+          </button>
         </div>
       </div>
     );
