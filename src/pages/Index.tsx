@@ -1319,34 +1319,6 @@ const Index: React.FC = () => {
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ── */}
-      <section id="how-it-works" style={{ position: "relative", zIndex: 10, padding: "120px 7vw", background: "#04030C" }}>
-        <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 4, color: "var(--mc-accent)", marginBottom: 12 }}>
-          HOW IT WORKS
-        </p>
-        <h2 className="how-it-works-headline" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(36px, 4vw, 58px)", letterSpacing: 2, color: "var(--mc-text)", marginBottom: 60 }}>
-          FROM PHOTO LIBRARY TO 3D WORLD
-        </h2>
-        <div className="how-it-works-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 24 }}>
-          {STEPS.map((step) => (
-            <div key={step.num} className="mc-card" style={{ padding: 28 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, fontWeight: 700, color: "var(--mc-accent)", letterSpacing: 2 }}>
-                  {step.num}
-                </span>
-                <span style={{ fontSize: 20 }}>{step.emoji}</span>
-              </div>
-              <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, letterSpacing: 2, color: "var(--mc-text)", marginBottom: 10 }}>
-                {step.title}
-              </h3>
-              <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, lineHeight: 1.8, color: "rgba(226,216,245,0.55)" }}>
-                {step.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* ── LIVE DEMO — Lagos ── */}
       <section id="demo" style={{ position: "relative", zIndex: 10, padding: "80px 0", background: "#07050F", borderTop: "1px solid var(--mc-border)", borderBottom: "1px solid var(--mc-border)" }}>
         <div style={{ textAlign: "center", marginBottom: 48, padding: "0 7vw" }}>
@@ -1376,6 +1348,34 @@ const Index: React.FC = () => {
 
         <div style={{ padding: "0 7vw" }}>
           <DemoCube />
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section id="how-it-works" style={{ position: "relative", zIndex: 10, padding: "120px 7vw", background: "#04030C" }}>
+        <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, letterSpacing: 4, color: "var(--mc-accent)", marginBottom: 12 }}>
+          HOW IT WORKS
+        </p>
+        <h2 className="how-it-works-headline" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(36px, 4vw, 58px)", letterSpacing: 2, color: "var(--mc-text)", marginBottom: 60 }}>
+          FROM PHOTO LIBRARY TO 3D WORLD
+        </h2>
+        <div className="how-it-works-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 24 }}>
+          {STEPS.map((step) => (
+            <div key={step.num} className="mc-card" style={{ padding: 28 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, fontWeight: 700, color: "var(--mc-accent)", letterSpacing: 2 }}>
+                  {step.num}
+                </span>
+                <span style={{ fontSize: 20 }}>{step.emoji}</span>
+              </div>
+              <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, letterSpacing: 2, color: "var(--mc-text)", marginBottom: 10 }}>
+                {step.title}
+              </h3>
+              <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, lineHeight: 1.8, color: "rgba(226,216,245,0.55)" }}>
+                {step.desc}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
