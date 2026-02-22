@@ -491,8 +491,8 @@ const BackgroundCanvas: React.FC<{ mode: 'sphere' | 'cube' }> = ({ mode }) => {
 
     // Mobile adjustments: fit cube in 340px container
     if (isMobile) {
-      camera.position.z = 6;
-      group.scale.setScalar(0.7);
+      camera.position.z = 4.5;
+      group.scale.setScalar(0.95);
       canvas.style.pointerEvents = 'none';
       renderer.setSize(canvas.clientWidth, 340);
       camera.aspect = canvas.clientWidth / 340;
