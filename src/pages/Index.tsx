@@ -244,13 +244,13 @@ const BackgroundCube: React.FC = () => {
 };
 
 /* ══════════════════════════════════════════════════
-   DEMO CUBE (inline, interactive with face pills)
+   DEMO CUBE — three-panel app layout
    ══════════════════════════════════════════════════ */
 const DemoCube: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeFace, setActiveFace] = useState(0);
-  const cubeRef = useRef<{ cubeG: THREE.Group; edgeMat: THREE.LineBasicMaterial; pl: THREE.PointLight; faceMeshes: THREE.Mesh[]; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera } | null>(null);
+  const cubeRef = useRef<{ cubeG: THREE.Group; edgeMat: THREE.LineBasicMaterial; pl: THREE.PointLight; faceMeshes: THREE.Mesh[]; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; scene: THREE.Scene } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -261,7 +261,6 @@ const DemoCube: React.FC = () => {
     cubeRef.current = { ...result };
     const { renderer, scene, camera, cubeG, pl } = result;
 
-    // ResizeObserver to keep aspect correct
     const ro = new ResizeObserver(() => {
       const nW = container.clientWidth;
       const nH = container.clientHeight;
@@ -318,7 +317,6 @@ const DemoCube: React.FC = () => {
     const hex = parseInt(DEMO_FACES[idx].accentColour.replace("#", ""), 16);
     edgeMat.color.setHex(hex);
     pl.color.setHex(hex);
-    // Force texture update
     faceMeshes.forEach((m) => {
       if (m.material instanceof THREE.MeshStandardMaterial && m.material.map) {
         m.material.map.needsUpdate = true;
@@ -327,60 +325,287 @@ const DemoCube: React.FC = () => {
     });
   }, []);
 
+  const face = DEMO_FACES[activeFace];
+
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 40, alignItems: "start" }}>
-      <div
-        ref={containerRef}
-        style={{ height: 480, borderRadius: 16, border: "1px solid var(--mc-border)", overflow: "hidden", position: "relative", background: "#04030C" }}
-      >
-        <canvas ref={canvasRef} style={{ display: "block" }} />
-      </div>
-      {/* Info panel */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-        {/* Active face info */}
-        <div>
-          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, letterSpacing: 2, color: DEMO_FACES[activeFace].accentColour }}>
-            {DEMO_FACES[activeFace].emoji} {DEMO_FACES[activeFace].name}
-          </p>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "var(--mc-muted)", marginTop: 6 }}>
-            {DEMO_FACES[activeFace].sub}
-          </p>
-          <p style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: "var(--mc-muted)", marginTop: 4 }}>
-            {DEMO_FACES[activeFace].count} photos
-          </p>
-        </div>
-        {/* Face selector pills */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {DEMO_FACES.map((face, i) => {
+    <div style={{ display: "flex", maxWidth: 1100, margin: "0 auto", height: 520, borderRadius: 12, overflow: "hidden", border: "1px solid var(--mc-border)" }}>
+      {/* ── LEFT PANEL — face list ── */}
+      <div style={{
+        width: 220,
+        background: "var(--mc-panel)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        borderRight: "1px solid var(--mc-border)",
+        padding: "16px 0",
+        display: "flex",
+        flexDirection: "column",
+        flexShrink: 0,
+        overflow: "hidden",
+      }}>
+        <p style={{
+          fontFamily: "'Space Mono', monospace",
+          fontSize: 7,
+          letterSpacing: 3,
+          color: "var(--mc-muted)",
+          padding: "0 12px 12px",
+          textTransform: "uppercase",
+        }}>
+          TOKYO 2022 · 6 FACES
+        </p>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, overflow: "auto" }}>
+          {DEMO_FACES.map((f, i) => {
             const isActive = activeFace === i;
             return (
               <button
-                key={face.name}
+                key={f.name}
                 onClick={() => selectFace(i)}
                 style={{
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: 8,
-                  letterSpacing: 1,
-                  padding: "8px 14px",
-                  borderRadius: 10,
-                  border: `1px solid ${isActive ? face.accentColour : "var(--mc-border)"}`,
-                  background: isActive ? face.accentColour + "1A" : "transparent",
-                  color: isActive ? face.accentColour : "var(--mc-muted)",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "10px 12px",
+                  border: "none",
+                  background: isActive ? "rgba(192,132,252,0.08)" : "transparent",
                   cursor: "pointer",
-                  transition: "all 150ms ease",
                   textAlign: "left",
+                  transition: "background 150ms ease",
+                  borderLeft: isActive ? `2px solid ${f.accentColour}` : "2px solid transparent",
                 }}
               >
-                {face.emoji} {face.name}
+                {/* Emoji thumbnail */}
+                <span style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 8,
+                  background: f.colorBg,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 16,
+                  flexShrink: 0,
+                  border: `1px solid ${f.accentColour}22`,
+                }}>
+                  {f.emoji}
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <p style={{
+                    fontFamily: "'Space Mono', monospace",
+                    fontSize: 8.5,
+                    fontWeight: 700,
+                    color: isActive ? f.accentColour : "var(--mc-text)",
+                    letterSpacing: 1,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}>
+                    {f.name}
+                  </p>
+                  <p style={{
+                    fontFamily: "'Space Mono', monospace",
+                    fontSize: 7,
+                    color: "var(--mc-muted)",
+                    marginTop: 2,
+                  }}>
+                    {f.count} photos
+                  </p>
+                  {/* Thin accent progress bar */}
+                  <div style={{
+                    height: 2,
+                    borderRadius: 1,
+                    background: "var(--mc-border)",
+                    marginTop: 4,
+                    overflow: "hidden",
+                  }}>
+                    <div style={{
+                      height: "100%",
+                      width: `${Math.round((f.count / 43) * 100)}%`,
+                      background: f.accentColour,
+                      borderRadius: 1,
+                      transition: "width 300ms ease",
+                    }} />
+                  </div>
+                </div>
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* ── CENTRE — cube canvas ── */}
+      <div
+        ref={containerRef}
+        style={{
+          flex: 1,
+          height: 520,
+          position: "relative",
+          background: "#04030C",
+          minWidth: 0,
+        }}
+      >
+        <canvas ref={canvasRef} style={{ display: "block" }} />
+        {/* HUD pills */}
+        <div style={{
+          position: "absolute",
+          bottom: 16,
+          left: "50%",
+          transform: "translateX(-50%)",
+          display: "flex",
+          gap: 8,
+          zIndex: 2,
+        }}>
+          {["DRAG rotate", "CLICK select", "DBL drill in"].map((t) => (
+            <span key={t} style={{
+              fontFamily: "'Space Mono', monospace",
+              fontSize: 7,
+              letterSpacing: 1,
+              color: "var(--mc-muted)",
+              background: "rgba(4,3,12,0.7)",
+              backdropFilter: "blur(8px)",
+              padding: "4px 10px",
+              borderRadius: 20,
+              border: "1px solid var(--mc-border)",
+            }}>
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ── RIGHT PANEL — active face detail ── */}
+      <div style={{
+        width: 220,
+        background: "var(--mc-panel)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        borderLeft: "1px solid var(--mc-border)",
+        padding: 16,
+        display: "flex",
+        flexDirection: "column",
+        flexShrink: 0,
+      }}>
+        <p style={{
+          fontFamily: "'Space Mono', monospace",
+          fontSize: 7,
+          letterSpacing: 3,
+          color: "var(--mc-muted)",
+          textTransform: "uppercase",
+          marginBottom: 12,
+        }}>
+          ACTIVE FACE
+        </p>
+        <p style={{
+          fontFamily: "'Bebas Neue', sans-serif",
+          fontSize: 28,
+          letterSpacing: 2,
+          color: face.accentColour,
+          marginBottom: 4,
+        }}>
+          {face.emoji} {face.name}
+        </p>
+        <p style={{
+          fontFamily: "'Space Mono', monospace",
+          fontSize: 9,
+          color: "var(--mc-muted)",
+          lineHeight: 1.6,
+          marginBottom: 20,
+        }}>
+          {face.sub}
+        </p>
+
+        {/* 3×3 grid of art cells */}
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, 1fr)",
+          gap: 4,
+          marginBottom: 20,
+        }}>
+          {Array.from({ length: 9 }).map((_, ci) => (
+            <DemoArtCell key={ci} face={face} faceIndex={activeFace} cellIndex={ci} />
+          ))}
+        </div>
+
+        <div style={{ marginTop: "auto" }}>
+          <Link
+            to="/build"
+            style={{
+              display: "block",
+              width: "100%",
+              textAlign: "center",
+              fontFamily: "'Space Mono', monospace",
+              fontSize: 9,
+              fontWeight: 700,
+              letterSpacing: 2,
+              textTransform: "uppercase",
+              background: "var(--mc-accent)",
+              color: "#07060F",
+              padding: "12px 0",
+              borderRadius: 20,
+              border: "none",
+              textDecoration: "none",
+              cursor: "pointer",
+            }}
+          >
+            BUILD YOUR CUBE →
+          </Link>
         </div>
       </div>
     </div>
   );
 };
 
+/* ── Art cell for the right-panel 3×3 grid ── */
+const DemoArtCell: React.FC<{ face: typeof DEMO_FACES[0]; faceIndex: number; cellIndex: number }> = ({ face, faceIndex, cellIndex }) => {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current!;
+    const sz = cv.width;
+    const ctx = cv.getContext("2d")!;
+
+    const bg = ctx.createLinearGradient(0, 0, sz, sz);
+    bg.addColorStop(0, face.colorBg);
+    bg.addColorStop(1, face.accentColour + "22");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, sz, sz);
+
+    const seed = (faceIndex * 8 + cellIndex) * 1664525;
+    const horizonY = sz * (0.45 + ((seed % 100) / 100) * 0.2);
+    const layerGrad = ctx.createLinearGradient(0, horizonY, 0, sz);
+    layerGrad.addColorStop(0, face.accentColour + "33");
+    layerGrad.addColorStop(1, face.colorBg + "CC");
+    ctx.fillStyle = layerGrad;
+    ctx.fillRect(0, horizonY, sz, sz - horizonY);
+
+    const diagGrad = ctx.createLinearGradient(0, 0, sz * 0.6, sz * 0.6);
+    diagGrad.addColorStop(0, "rgba(255,255,255,0.04)");
+    diagGrad.addColorStop(1, "transparent");
+    ctx.fillStyle = diagGrad;
+    ctx.fillRect(0, 0, sz, sz);
+
+    const vig = ctx.createRadialGradient(sz / 2, sz / 2, sz * 0.1, sz / 2, sz / 2, sz * 0.7);
+    vig.addColorStop(0, "transparent");
+    vig.addColorStop(1, "rgba(0,0,0,0.45)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, sz, sz);
+
+    ctx.strokeStyle = face.accentColour + "18";
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(0, 0, sz, sz);
+  }, [face, faceIndex, cellIndex]);
+
+  return (
+    <canvas
+      ref={ref}
+      width={128}
+      height={128}
+      style={{
+        width: "100%",
+        aspectRatio: "1",
+        borderRadius: 6,
+        display: "block",
+      }}
+    />
+  );
+};
 /* ══════════════════════════════════════════════════
    HOW IT WORKS STEPS
    ══════════════════════════════════════════════════ */
@@ -638,37 +863,57 @@ const Index: React.FC = () => {
         </div>
       </section>
 
-      {/* ── EXPLORE A REAL MEMORY ── */}
+      {/* ── LIVE DEMO — three-panel app layout ── */}
       <section
         id="demo"
         style={{
           position: "relative",
           zIndex: 10,
-          padding: "100px 7vw",
-          background: "#04030C",
+          padding: "80px 0",
+          background: "#07050F",
+          borderTop: "1px solid var(--mc-border)",
+          borderBottom: "1px solid var(--mc-border)",
         }}
       >
-        <div style={{ textAlign: "center", marginBottom: 48 }}>
-          <p style={{
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 8,
-            letterSpacing: 4,
-            color: "var(--mc-accent)",
-            marginBottom: 12,
-          }}>
-            EXPLORE A REAL MEMORY
-          </p>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 48, padding: "0 7vw" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginBottom: 16 }}>
+            <span style={{ flex: "0 0 40px", height: 1, background: "var(--mc-accent)", opacity: 0.3 }} />
+            <p style={{
+              fontFamily: "'Space Mono', monospace",
+              fontSize: 8,
+              letterSpacing: 5,
+              color: "var(--mc-accent)",
+              textTransform: "uppercase",
+            }}>
+              LIVE DEMO
+            </p>
+            <span style={{ flex: "0 0 40px", height: 1, background: "var(--mc-accent)", opacity: 0.3 }} />
+          </div>
           <h2 style={{
             fontFamily: "'Bebas Neue', sans-serif",
-            fontSize: 48,
+            fontSize: "clamp(40px, 5vw, 64px)",
             letterSpacing: 2,
-            color: "var(--mc-text)",
+            background: "linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0.6) 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text",
+            marginBottom: 12,
           }}>
-            TOKYO, MARCH 2022
+            THIS IS WHAT YOUR PHOTOS BECOME
           </h2>
+          <p style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: 10,
+            color: "var(--mc-muted)",
+          }}>
+            Drag the cube · Click a face · Double-click to explore
+          </p>
         </div>
 
-        <DemoCube />
+        <div style={{ padding: "0 7vw" }}>
+          <DemoCube />
+        </div>
       </section>
 
       {/* ── PULL QUOTE ── */}
