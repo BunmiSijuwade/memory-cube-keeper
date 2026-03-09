@@ -1,73 +1,67 @@
-# Welcome to your Lovable project
+What is it?
 
-## Project info
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+MemoryCube transforms how we preserve memories. Instead of flat photo albums or endless camera roll scrolling, you build an interactive 3D cube where each face captures a different dimension of a moment:
 
-## How can I edit this code?
+🏘️ Neighbourhood — where you were
+🎭 Mood — how it felt
+🍜 Food — what you ate
+🌅 Time of Day — the light, the hour
+👥 People — who was there
+✨ Moments — the in-between details
 
-There are several ways of editing your application.
+Upload your photos, assign them to faces, and your memory becomes something you can rotate, share, and revisit as a living 3D object.
+Why?
+Photo libraries are overwhelming. We take thousands of photos but rarely revisit them because scrolling through a linear feed doesn't capture how memory actually works — multidimensional, spatial, layered.
+MemoryCube gives memories the structure they deserve. Each cube is a self-contained world representing a trip, an event, or a meaningful moment.
+Features
 
-**Use Lovable**
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+🔐 Google authentication via Supabase
+📸 Photo upload to each of the 6 cube faces
+🎲 Interactive 3D viewer built with Three.js — rotate, zoom, explore
+✍️ AI-generated memory stories using Claude AI
+🔗 Public share links — anyone can view your cube, no account needed
+📱 Mobile friendly
 
-Changes made via Lovable will be committed automatically to this repo.
+Tech Stack
 
-**Use your preferred IDE**
+Frontend: React + TypeScript
+3D Rendering: Three.js
+Backend: Supabase (auth, database, storage)
+Deployment: Vercel
+AI: Claude AI (for memory story generation)
+Development: Lovable (AI-assisted rapid prototyping)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+How it works
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Sign in with Google (Supabase auth)
+Build a cube — upload 6 photos, one per face
+Enter the memory — 3D viewer renders your cube with smooth rotation controls
+Generate a story — AI analyzes your photos and writes a narrative about the memory
+Share — Get a public link anyone can view without signing in
 
-Follow these steps:
+Current Status
+v0.1 — Shipped February 2026 for competition deadline. Core experience is functional, but this is far from the full vision.
+What works:
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+✅ Full auth flow (Google sign-in via Supabase)
+✅ Photo upload to cloud storage
+✅ 3D cube rendering with user photos
+✅ Public sharing (no login required to view)
+✅ AI-generated memory narratives
+✅ Mobile responsive
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+The bigger vision:
 
-# Step 3: Install the necessary dependencies.
-npm i
+Collaborative cubes where multiple people contribute their perspective of the same memory
+Spatial memory timelines (connect cubes chronologically)
+Evolving cubes that grow as new moments are added
+Memory collections (group related cubes together)
+Export as 3D objects for AR/VR platforms
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
 
-**Edit a file directly in GitHub**
+Built by Bunmi Sijuwade — Product thinker, builder, and someone who believes our memories deserve better than a camera roll.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Memories aren't flat. They shouldn't be stored that way.
