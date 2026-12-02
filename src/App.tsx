@@ -10,6 +10,11 @@ import CubePage from "./pages/CubePage";
 import DashboardPage from "./pages/DashboardPage";
 import EventPage from "./pages/EventPage";
 import NotFound from "./pages/NotFound";
+import { lazy, Suspense } from "react";
+
+// v0.2 concept pages, loaded only when visited so the v0.1 app is unaffected
+const HomeV2 = lazy(() => import("./v2/HomeV2"));
+const StudioV2 = lazy(() => import("./v2/StudioV2"));
 
 const queryClient = new QueryClient();
 
@@ -27,6 +32,8 @@ const App = () => (
             <Route path="/cube/:id" element={<CubePage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/event/:token" element={<EventPage />} />
+            <Route path="/v2" element={<Suspense fallback={null}><HomeV2 /></Suspense>} />
+            <Route path="/v2/studio" element={<Suspense fallback={null}><StudioV2 /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
