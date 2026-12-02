@@ -84,7 +84,7 @@ export default function PhotoCube({ size = 300, compact = false, showControls = 
                   if (i === 4) {
                     return (
                       <div key={i} className="v2-face-centre">
-                        <div className="v2-face-name" style={{ fontSize: compact ? 11 : 24 }}>{face.name}</div>
+                        <div className="v2-face-name" style={{ fontSize: (compact ? 11 : 24) * (face.name.length > 7 ? 0.78 : 1), whiteSpace: "nowrap" }}>{face.name}</div>
                         {!compact && <div className="v2-face-count">{face.count}</div>}
                       </div>
                     );
