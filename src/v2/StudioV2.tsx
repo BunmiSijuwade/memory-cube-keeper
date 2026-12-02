@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import PhotoCube from "./PhotoCube";
+import StoryPlayer from "./StoryPlayer";
 import { chapters, copilotPrompts, lanes, photos } from "./data";
 import "./v2.css";
 import { useV2Fonts } from "./useV2Fonts";
@@ -15,6 +16,8 @@ const readouts = [
 export default function StudioV2() {
   useV2Fonts();
   const [ask, setAsk] = useState("");
+  const [storyOpen, setStoryOpen] = useState(false);
+  const openStory = () => setStoryOpen(true);
   const wave = useMemo(
     () =>
       Array.from({ length: 80 }, (_, i) => {
@@ -39,7 +42,7 @@ export default function StudioV2() {
       </header>
 
       <div className="v2-bar" style={{ minHeight: 68 }}>
-        <button type="button" aria-label="Play memories" className="v2-btn v2-btn-primary" style={{ width: 48, height: 48, padding: 0, borderRadius: 999 }}>
+        <button type="button" aria-label="Play the Christmas in Lagos story" onClick={openStory} className="v2-btn v2-btn-primary" style={{ width: 48, height: 48, padding: 0, borderRadius: 999 }}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg>
         </button>
         <button type="button" className="v2-btn v2-btn-quiet">Loop 1986–88</button>
@@ -89,14 +92,24 @@ export default function StudioV2() {
                 </div>
                 {lanes.map((l) => (
                   <div key={l.n} className="v2-track">
-                    {l.clips.map((k) => (
-                      <div key={k.t + k.x} className="v2-clip" style={{ left: k.x, width: k.w, background: l.bg, border: `1px solid ${l.c}`, opacity: k.o }}>
-                        {k.imgs?.map((im, i) => (
-                          <img key={i} src={im.src} alt="" loading="lazy" className={im.round ? "round" : undefined} />
-                        ))}
-                        <span style={{ padding: "0 4px", overflow: "hidden", textOverflow: "ellipsis" }}>{k.t}</span>
-                      </div>
-                    ))}
+                    {l.clips.map((k) => {
+                      const style = { left: k.x, width: k.w, background: l.bg, border: `1px solid ${l.c}`, opacity: k.o };
+                      const inner = (
+                        <>
+                          {k.imgs?.map((im, i) => (
+                            <img key={i} src={im.src} alt="" loading="lazy" className={im.round ? "round" : undefined} />
+                          ))}
+                          <span style={{ padding: "0 4px", overflow: "hidden", textOverflow: "ellipsis" }}>{k.t}</span>
+                        </>
+                      );
+                      return k.story ? (
+                        <button key={k.t + k.x} type="button" className="v2-clip v2-clip-btn" style={style} onClick={openStory} aria-label={`Play story: ${k.t}`}>
+                          {inner}
+                        </button>
+                      ) : (
+                        <div key={k.t + k.x} className="v2-clip" style={style}>{inner}</div>
+                      );
+                    })}
                   </div>
                 ))}
                 <div className="v2-playhead" aria-hidden="true" />
@@ -126,7 +139,7 @@ export default function StudioV2() {
                 “We always got off one stop early so we could buy puff-puff from the woman by the kiosk.” <span style={{ color: "#a2a4ac" }}>· Grandma</span>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                <button type="button" className="v2-btn v2-btn-primary">Step inside</button>
+                <button type="button" className="v2-btn v2-btn-primary" onClick={openStory}>Play “Christmas in Lagos”</button>
                 <button type="button" className="v2-btn v2-btn-quiet">Add a fragment</button>
               </div>
             </div>
@@ -139,6 +152,9 @@ export default function StudioV2() {
             <p style={{ margin: 0, textAlign: "center", fontSize: 13, lineHeight: 1.55, color: "#a2a4ac" }}>
               Say what you want to relive and it builds the scene, the soundtrack and the walk.
             </p>
+            <button type="button" className="v2-prompt" onClick={openStory} style={{ borderColor: "var(--v2-accent)", color: "#f2eaff" }}>
+              ▶ Play “Christmas in Lagos”: the family, the food, the music
+            </button>
             {copilotPrompts.map((p) => (
               <button key={p} type="button" className="v2-prompt" onClick={() => setAsk(p)}>{p}</button>
             ))}
@@ -149,6 +165,7 @@ export default function StudioV2() {
           </form>
         </aside>
       </div>
+      {storyOpen && <StoryPlayer onClose={() => setStoryOpen(false)} />}
     </div>
   );
 }

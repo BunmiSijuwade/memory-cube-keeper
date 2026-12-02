@@ -23,7 +23,7 @@ export const cubeFaces: CubeFace[] = [
   { name: "LAGOS", count: "214 PHOTOS", imgs: [photos.danfo, photos.crossing] },
 ];
 
-type Clip = { x: string; w: string; t: string; o: number; imgs?: { src: string; round?: boolean }[] };
+type Clip = { x: string; w: string; t: string; o: number; imgs?: { src: string; round?: boolean }[]; story?: boolean };
 export type Lane = { n: string; count: string; pct: string; c: string; bg: string; clips: Clip[] };
 
 export const chapters = [
@@ -52,12 +52,11 @@ export const lanes: Lane[] = [
   { n: "Sky and season", count: "auto", pct: "100%", c: "#79D3E4", bg: "#1B3038", clips: [
     { x: "0%", w: "100%", t: "Rainy · harmattan · rainy · harmattan", o: 0.7 } ] },
   { n: "Stories", count: "3", pct: "30%", c: "#8FD9A8", bg: "#1E3326", clips: [
-    { x: "25%", w: "20%", t: "“Christmas at Grandma’s”", o: 1 } ] },
+    { x: "25%", w: "22%", t: "▶ Christmas in Lagos", o: 1, story: true } ] },
 ];
 
 export const copilotPrompts = [
-  "Walk me down our Surulere street the Christmas I was eight",
-  "Make a 60-second film of Lagos for Mum’s birthday",
+    "Make a 60-second film of Lagos for Mum’s birthday",
   "Who is missing from the 1990 photos? Ask the family",
   "Add the music that was playing that year",
 ];
