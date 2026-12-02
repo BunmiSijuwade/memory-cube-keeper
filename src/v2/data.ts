@@ -63,3 +63,105 @@ export const copilotPrompts = [
   "Who is missing from the 1990 photos? Ask the family",
   "Add the music that was playing that year",
 ];
+
+/* ---------- Studio (own direction): chapters, moments and years ---------- */
+const faceImgs = (name: string) => cubeFaces.find((f) => f.name === name)?.imgs ?? [];
+const big = (url: string) => url.replace("w=320", "w=1400");
+
+export type Badge = "voice" | "story" | "music" | "people";
+export type YearTile = { label: string; img: string; faded: boolean; badges: Badge[] };
+export type Chapter = {
+  id: string;
+  chip: string;
+  title: string;
+  sub: string;
+  people: number;
+  restored: number;
+  moment: {
+    img: string;
+    alt: string;
+    title: string;
+    when: string;
+    extra: string;
+    quote?: string;
+    voice?: string;
+    story?: boolean;
+  };
+  years: YearTile[];
+  selected: number;
+};
+
+const lagosImgs = [...faceImgs("LAGOS"), ...faceImgs("FAMILY")];
+const brooklynImgs = faceImgs("BROOKLYN");
+const tokyoImgs = faceImgs("TOKYO");
+
+export const studioChapters: Chapter[] = [
+  {
+    id: "lagos",
+    chip: "Lagos",
+    title: "Lagos, childhood",
+    sub: "Surulere · 1984–1988 · 214 photos",
+    people: 7,
+    restored: 82,
+    moment: {
+      img: photos.danfo,
+      alt: "Yellow danfo buses on a busy Lagos road",
+      title: "The danfo stop, the week before Christmas",
+      when: "14 Dec 1987 · 5:40 pm",
+      extra: "Harmattan haze",
+      quote: "We always got off one stop early for puff-puff.",
+      voice: "Grandma · 0:42",
+      story: true,
+    },
+    years: Array.from({ length: 17 }, (_, i) => {
+      const y = 1979 + i;
+      const badges: Badge[] = [];
+      if (y === 1986 || y === 1987) badges.push("voice");
+      if (y === 1987) badges.push("story");
+      if (y >= 1985 && y <= 1989) badges.push("music");
+      if (y >= 1984 && y <= 1988) badges.push("people");
+      return { label: String(y), img: lagosImgs[i % lagosImgs.length], faded: y < 1984 || (y > 1988 && y < 1993), badges };
+    }),
+    selected: 8,
+  },
+  {
+    id: "tokyo",
+    chip: "Tokyo",
+    title: "Tokyo, 2022",
+    sub: "Shibuya, Asakusa, Shinjuku · 12 days · 58 photos",
+    people: 2,
+    restored: 58,
+    moment: {
+      img: big(tokyoImgs[0] ?? photos.tokyo),
+      alt: "Shibuya Crossing at night from above",
+      title: "Shibuya Crossing, first night",
+      when: "14 Mar 2022 · 9:10 pm",
+      extra: "Light rain",
+    },
+    years: tokyoImgs.map((img, i) => ({ label: `Day ${i + 1}`, img, faded: i > 5, badges: i === 1 ? ["people"] : [] })),
+    selected: 0,
+  },
+  {
+    id: "brooklyn",
+    chip: "Brooklyn",
+    title: "Brooklyn, home",
+    sub: "Brownstones to Coney Island · 2019–2026 · 74 photos",
+    people: 4,
+    restored: 34,
+    moment: {
+      img: big(brooklynImgs[1] ?? photos.brooklyn),
+      alt: "Jane's Carousel in Brooklyn",
+      title: "Jane's Carousel, Sunday afternoon",
+      when: "Jun 2024 · 4:20 pm",
+      extra: "Sunny",
+    },
+    years: brooklynImgs.map((img, i) => ({ label: String(2019 + i), img, faded: i === 1 || i === 2, badges: i === 5 ? ["people", "music"] : [] })),
+    selected: 5,
+  },
+];
+
+export const familyPeople = [
+  { name: "Grandma", img: photos.grandma, pos: "50% 25%" },
+  { name: "Mum", img: photos.family, pos: "30% 30%" },
+  { name: "Aunty", img: photos.crossing, pos: "60% 50%" },
+];

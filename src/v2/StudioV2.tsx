@@ -1,171 +1,300 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import PhotoCube from "./PhotoCube";
 import StoryPlayer from "./StoryPlayer";
-import { chapters, copilotPrompts, lanes, photos } from "./data";
-import "./v2.css";
+import { familyPeople, photos, studioChapters, type Badge } from "./data";
 import { useV2Fonts } from "./useV2Fonts";
+import "./v2.css";
 
-const readouts = [
-  { k: "YEAR", v: "1987" },
-  { k: "DATE", v: "14 Dec · 17:40" },
-  { k: "PLACE", v: "Surulere" },
-  { k: "SKY", v: "Harmattan · 31°" },
+type Msg =
+  | { id: number; from: "mc" | "me" | "relative"; text: string; who?: string; img?: string }
+  | { id: number; from: "voice"; who: string; img: string; length: string };
+
+const filters: { id: "all" | Badge; label: string }[] = [
+  { id: "all", label: "Photos" },
+  { id: "people", label: "People" },
+  { id: "voice", label: "Voice notes" },
+  { id: "music", label: "Music" },
+  { id: "story", label: "Stories" },
 ];
+
+const badgeLabel: Record<Badge, string> = { voice: "Voice note", story: "Story", music: "Music", people: "People" };
+
+function Wave({ played = 16 }: { played?: number }) {
+  const bars = useMemo(
+    () => Array.from({ length: 34 }, (_, i) => 6 + Math.round(Math.abs(Math.sin(i * 0.7) * 12 + Math.sin(i * 0.23) * 7))),
+    [],
+  );
+  return (
+    <span className="s2-wave" aria-hidden="true">
+      {bars.map((h, i) => (
+        <span key={i} style={{ height: h, opacity: i < played ? 1 : 0.35 }} />
+      ))}
+    </span>
+  );
+}
 
 export default function StudioV2() {
   useV2Fonts();
-  const [ask, setAsk] = useState("");
+  const [chapterId, setChapterId] = useState("lagos");
+  const [filter, setFilter] = useState<"all" | Badge>("all");
   const [storyOpen, setStoryOpen] = useState(false);
-  const openStory = () => setStoryOpen(true);
-  const wave = useMemo(
-    () =>
-      Array.from({ length: 80 }, (_, i) => {
-        const h = 18 + Math.abs(Math.sin(i * 0.7) * 30 + Math.sin(i * 0.23) * 22);
-        return { h: Math.min(44, h * 0.8), played: i < 34 };
-      }),
-    [],
-  );
+  const [confirm, setConfirm] = useState<"pending" | "yes" | "no" | "asked">("pending");
+  const [draft, setDraft] = useState("");
+  const [sent, setSent] = useState<Msg[]>([]);
+  const [toast, setToast] = useState("");
+  const [selectedYear, setSelectedYear] = useState<Record<string, number>>({});
+
+  const chapter = studioChapters.find((c) => c.id === chapterId) ?? studioChapters[0];
+  const sel = selectedYear[chapter.id] ?? chapter.selected;
+
+  const showToast = (t: string) => {
+    setToast(t);
+    window.setTimeout(() => setToast(""), 2600);
+  };
+
+  const invite = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      showToast("Invite link copied. Send it to your family.");
+    } catch {
+      showToast(`Share this link with your family: ${window.location.origin}`);
+    }
+  };
+
+  const thread: Msg[] = [];
+  if (confirm === "yes") {
+    thread.push({ id: 1, from: "relative", who: "Mum", img: familyPeople[1].img, text: "Yes, that's Grandma! She sent you a voice note." });
+    thread.push({ id: 2, from: "voice", who: "Grandma", img: photos.grandma, length: "1:10" });
+    thread.push({ id: 3, from: "mc", text: "Added to Surulere street. 1990 is still faded. Want me to ask your cousins about it?" });
+  }
+  if (confirm === "no") {
+    thread.push({ id: 4, from: "mc", text: "Thanks. Who is it? Type their name below, or tap Ask family and I'll ask everyone in this chapter." });
+  }
+  if (confirm === "asked") {
+    thread.push({ id: 5, from: "mc", text: "Sent to the 7 people in this chapter. Replies will show up here." });
+  }
+
+  const send = (e?: FormEvent) => {
+    e?.preventDefault();
+    const text = draft.trim();
+    if (!text) return;
+    const base = Date.now();
+    setSent((list) => [
+      ...list,
+      { id: base, from: "me", text },
+      { id: base + 1, from: "mc", text: "Got it. I've sent that to your family. Their answers will appear here." },
+    ]);
+    setDraft("");
+  };
+
+  const year = chapter.years[sel];
+  const m = chapter.moment;
 
   return (
-    <div className="v2-root v2-studio">
-      <header className="v2-bar">
-        <Link to="/" className="v2-logo" style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 44, fontWeight: 700, letterSpacing: 5, fontSize: 14, textDecoration: "none" }}>
+    <div className="v2-root s2">
+      <header className="s2-head">
+        <Link to="/" className="v2-logo s2-logo" aria-label="MemoryCube home">
           <span className="v2-logo-mark" aria-hidden="true" />
           MEMORYCUBE
         </Link>
-        <div style={{ fontSize: 16, fontWeight: 500 }}>Lagos, childhood</div>
-        <div style={{ flex: 1, textAlign: "center", color: "#8e9099", fontSize: 12 }}>Saved · 3 people contributing</div>
-        <button type="button" className="v2-btn v2-btn-quiet" aria-pressed="true" style={{ borderColor: "var(--v2-accent)", color: "var(--v2-accent)", background: "#241a33" }}>Copilot</button>
-        <button type="button" className="v2-btn v2-btn-quiet">Share</button>
-        <button type="button" className="v2-btn v2-btn-quiet">Export film</button>
+        <div className="s2-divider" aria-hidden="true" />
+        <div style={{ minWidth: 0 }}>
+          <h1 className="s2-title">{chapter.title}</h1>
+          <div className="s2-sub">{chapter.sub}</div>
+        </div>
+        <div className="s2-faces">
+          {familyPeople.map((p, i) => (
+            <img key={p.name} src={p.img} alt={p.name} style={{ objectPosition: p.pos, marginLeft: i ? -10 : 0 }} />
+          ))}
+          <span className="s2-more" aria-hidden="true">+{Math.max(0, chapter.people - 3)}</span>
+          <span className="s2-sub" style={{ marginLeft: 10 }}>{chapter.people} people in this chapter</span>
+        </div>
+        <div style={{ flex: 1 }} />
+        <div className="s2-ring-wrap">
+          <div className="s2-ring" role="img" aria-label={`${chapter.restored}% restored`} style={{ background: `conic-gradient(#c084fc 0 ${chapter.restored}%, #2a2438 ${chapter.restored}% 100%)` }}>
+            <span>{chapter.restored}%</span>
+          </div>
+          <span className="s2-sub">restored</span>
+        </div>
+        <button type="button" className="v2-btn v2-btn-quiet" onClick={invite}>Invite family</button>
       </header>
 
-      <div className="v2-bar" style={{ minHeight: 68 }}>
-        <button type="button" aria-label="Play the Christmas in Lagos story" onClick={openStory} className="v2-btn v2-btn-primary" style={{ width: 48, height: 48, padding: 0, borderRadius: 999 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg>
-        </button>
-        <button type="button" className="v2-btn v2-btn-quiet">Loop 1986–88</button>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-          {readouts.map((r) => (
-            <div key={r.k} className="v2-readout">
-              <div className="v2-readout-k">{r.k}</div>
-              <div className="v2-readout-v">{r.v}</div>
-            </div>
-          ))}
-        </div>
-        <div className="v2-readout" style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <div className="v2-readout-k">RESTORED</div>
-          <div style={{ width: 160, height: 6, borderRadius: 3, background: "#2c2e34" }} role="progressbar" aria-valuenow={82} aria-valuemin={0} aria-valuemax={100} aria-label="Restored">
-            <div style={{ width: "82%", height: 6, borderRadius: 3, background: "var(--v2-accent)" }} />
-          </div>
-          <div className="v2-mono" style={{ fontSize: 14 }}>82%</div>
-        </div>
-      </div>
-
-      <div className="v2-studio-body">
-        <div className="v2-studio-main">
-          <div className="v2-timeline-scroll">
-            <div className="v2-timeline">
-              <div className="v2-layers">
-                <div style={{ height: 44, display: "flex", alignItems: "center", padding: "0 14px", fontSize: 10, letterSpacing: 2, color: "#8e9099", borderBottom: "1px solid var(--v2-line)" }}>LAYERS</div>
-                {lanes.map((l) => (
-                  <div key={l.n} className="v2-layer" style={{ borderLeft: `3px solid ${l.c}` }}>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ fontWeight: 500 }}>{l.n}</span>
-                      <span style={{ fontSize: 11, color: "#8e9099" }}>{l.count}</span>
-                    </div>
-                    <div style={{ height: 3, borderRadius: 2, background: "#2c2e34" }}>
-                      <div style={{ height: 3, borderRadius: 2, width: l.pct, background: l.c }} />
-                    </div>
-                  </div>
+      <div className="s2-body">
+        <main className="s2-main">
+          <div className="s2-top">
+            <div className="s2-cube-col">
+              <div className="s2-cube-glow" aria-hidden="true" />
+              <PhotoCube size={230} showControls={false} />
+              <div className="s2-chapters" role="group" aria-label="Choose a chapter">
+                <div className="s2-sub" style={{ width: "100%", textAlign: "center" }}>Choose a chapter</div>
+                {studioChapters.map((c) => (
+                  <button key={c.id} type="button" aria-pressed={c.id === chapter.id} className={`s2-chip ${c.id === chapter.id ? "on" : ""}`} onClick={() => setChapterId(c.id)}>
+                    {c.chip}
+                  </button>
                 ))}
               </div>
-              <div className="v2-tracks">
-                <div className="v2-ruler">
-                  {chapters.map((c) => (
-                    <div key={c.n} style={{ width: c.w, borderRight: "1px solid var(--v2-line)", padding: "6px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
-                      <div className="v2-mono" style={{ fontSize: 11, letterSpacing: 2, color: c.c }}>● {c.n}</div>
-                      <div className="v2-mono" style={{ fontSize: 10, color: "#8e9099" }}>{c.y}</div>
-                    </div>
-                  ))}
+            </div>
+
+            <section className="s2-moment" aria-label="Selected moment">
+              <img key={m.img} src={m.img} alt={m.alt} />
+              <div className="s2-moment-shade" aria-hidden="true" />
+              <div className="s2-tags">
+                <span>{m.when}</span>
+                <span>{m.extra}</span>
+                {chapter.id === "lagos" && confirm === "yes" && <span style={{ color: "#c6f25a" }}>✓ Confirmed by you</span>}
+              </div>
+              <div className="s2-moment-copy">
+                <h2>{m.title}</h2>
+                {m.voice ? (
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+                    <span className="s2-voice">
+                      <span className="s2-voice-icon" aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#c6f25a" /></svg>
+                      </span>
+                      <Wave />
+                      <span>{m.voice}</span>
+                    </span>
+                    {m.quote && <span className="s2-quote">“{m.quote}”</span>}
+                  </div>
+                ) : (
+                  <div className="s2-quote">No voice notes for this moment yet. Ask the family who was there.</div>
+                )}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                  <Link to="/relive" className="v2-btn v2-btn-primary v2-btn-lg">Step inside</Link>
+                  {m.story && (
+                    <button type="button" className="v2-btn v2-btn-quiet v2-btn-lg v2-story-glass" onClick={() => setStoryOpen(true)}>
+                      Play “Christmas in Lagos”
+                    </button>
+                  )}
+                  <Link to="/restore" className="v2-btn v2-btn-quiet v2-btn-lg v2-story-glass">See what's restored</Link>
                 </div>
-                {lanes.map((l) => (
-                  <div key={l.n} className="v2-track">
-                    {l.clips.map((k) => {
-                      const style = { left: k.x, width: k.w, background: l.bg, border: `1px solid ${l.c}`, opacity: k.o };
-                      const inner = (
-                        <>
-                          {k.imgs?.map((im, i) => (
-                            <img key={i} src={im.src} alt="" loading="lazy" className={im.round ? "round" : undefined} />
-                          ))}
-                          <span style={{ padding: "0 4px", overflow: "hidden", textOverflow: "ellipsis" }}>{k.t}</span>
-                        </>
-                      );
-                      return k.story ? (
-                        <button key={k.t + k.x} type="button" className="v2-clip v2-clip-btn" style={style} onClick={openStory} aria-label={`Play story: ${k.t}`}>
-                          {inner}
-                        </button>
-                      ) : (
-                        <div key={k.t + k.x} className="v2-clip" style={style}>{inner}</div>
-                      );
-                    })}
-                  </div>
-                ))}
-                <div className="v2-playhead" aria-hidden="true" />
               </div>
-            </div>
+            </section>
           </div>
 
-          <section className="v2-moment" aria-label="Selected moment">
-            <div className="v2-preview">
-              <img src={photos.danfo} alt="Yellow danfo buses on a busy Lagos road" />
-              <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 65%,rgba(0,0,0,.6) 100%)" }} />
-              <div className="v2-mono" style={{ position: "absolute", left: 10, top: 10, padding: "4px 8px", borderRadius: 6, background: "rgba(20,21,24,.8)", fontSize: 11, color: "var(--v2-accent)" }}>● PREVIEW</div>
-              <div className="v2-mono" style={{ position: "absolute", right: 10, top: 10, padding: "4px 8px", borderRadius: 6, background: "rgba(20,21,24,.8)", fontSize: 11, color: "#f2f0ea" }}>17:40:12</div>
-            </div>
-            <div className="v2-mini-cube">
-              <PhotoCube size={132} compact showControls={false} />
-            </div>
-            <div style={{ flex: "1 1 280px", minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-              <div className="v2-mono" style={{ fontSize: 12, color: "#a2a4ac" }}>MOMENT · SURULERE · 14 DEC 1987 · VOICE NOTE 0:42</div>
-              <div style={{ fontSize: 19, fontWeight: 600 }}>The danfo stop, the week before Christmas</div>
-              <div style={{ height: 44, display: "flex", alignItems: "center", gap: 2 }} aria-hidden="true">
-                {wave.map((b, i) => (
-                  <div key={i} style={{ flex: 1, height: b.h, borderRadius: 2, background: b.played ? "var(--v2-accent)" : "#3a3c44" }} />
+          <section className="s2-years" aria-label="Your years">
+            <div className="s2-years-head">
+              <h2>Your years</h2>
+              <span className="s2-sub">Faded tiles still need memories</span>
+              <div style={{ flex: 1 }} />
+              <div role="group" aria-label="Show" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {filters.map((f) => (
+                  <button key={f.id} type="button" aria-pressed={filter === f.id} className={`s2-chip ${filter === f.id ? "on" : ""}`} onClick={() => setFilter(f.id)}>
+                    {f.label}
+                  </button>
                 ))}
               </div>
-              <div style={{ fontSize: 14, lineHeight: 1.5, color: "#b9bbc2" }}>
-                “We always got off one stop early so we could buy puff-puff from the woman by the kiosk.” <span style={{ color: "#a2a4ac" }}>· Grandma</span>
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                <Link to="/relive" className="v2-btn v2-btn-primary">Step inside</Link>
-                <button type="button" className="v2-btn v2-btn-quiet" onClick={openStory}>Play “Christmas in Lagos”</button>
-                <Link to="/restore" className="v2-btn v2-btn-quiet">See what's restored</Link>
-              </div>
             </div>
+            <div className="s2-strip">
+              {chapter.years.map((y, i) => {
+                const match = filter === "all" || y.badges.includes(filter);
+                const isSel = i === sel;
+                return (
+                  <button
+                    key={y.label}
+                    type="button"
+                    className={`s2-tile ${isSel ? "sel" : ""} ${y.faded ? "faded" : ""}`}
+                    style={{ opacity: match ? 1 : 0.25 }}
+                    aria-pressed={isSel}
+                    aria-label={`${y.label}${y.faded ? ", needs memories" : ""}${y.badges.length ? `, has ${y.badges.map((b) => badgeLabel[b]).join(", ")}` : ""}`}
+                    onClick={() => setSelectedYear((s) => ({ ...s, [chapter.id]: i }))}
+                  >
+                    <span className="s2-tile-img">
+                      <img src={y.img} alt="" loading="lazy" />
+                      {y.badges.includes("voice") && <span className="s2-badge voice" aria-hidden="true">●</span>}
+                      {y.badges.includes("story") && <span className="s2-badge story" aria-hidden="true">STORY</span>}
+                    </span>
+                    <span className="s2-tile-label">{y.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {year && (
+              <div className="s2-sub" aria-live="polite" style={{ marginTop: 8 }}>
+                {year.label}: {year.faded ? "faded, add a photo, voice note or story to bring it back." : year.badges.length ? year.badges.map((b) => badgeLabel[b]).join(" · ") : "photos only so far."}
+              </div>
+            )}
           </section>
-        </div>
+        </main>
 
-        <aside className="v2-copilot" aria-label="Copilot">
-          <div style={{ flex: 1, padding: "24px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
-            <h2 style={{ margin: 0, textAlign: "center", fontSize: 18, fontWeight: 600 }}>Relive by asking</h2>
-            <p style={{ margin: 0, textAlign: "center", fontSize: 13, lineHeight: 1.55, color: "#a2a4ac" }}>
-              Say what you want to relive and it builds the scene, the soundtrack and the walk.
-            </p>
-            <button type="button" className="v2-prompt" onClick={openStory} style={{ borderColor: "var(--v2-accent)", color: "#f2eaff" }}>
-              ▶ Play “Christmas in Lagos”: the family, the food, the music
-            </button>
-            {copilotPrompts.map((p) => (
-              <button key={p} type="button" className="v2-prompt" onClick={() => setAsk(p)}>{p}</button>
-            ))}
+        <aside className="s2-family" aria-label="Ask the family">
+          <div style={{ padding: "20px 20px 10px" }}>
+            <h2 className="s2-family-title">Ask the family</h2>
+            <div className="s2-sub">MemoryCube asks about the gaps. Your people fill them in.</div>
           </div>
-          <form style={{ padding: 14, borderTop: "1px solid var(--v2-line)" }} onSubmit={(e) => e.preventDefault()}>
-            <label htmlFor="v2-ask" className="sr-only">Describe a memory</label>
-            <textarea id="v2-ask" rows={2} className="v2-ask" placeholder="Describe a memory…" value={ask} onChange={(e) => setAsk(e.target.value)} />
+          <div className="s2-thread" aria-live="polite">
+            <div className="s2-msg mc">
+              <span className="s2-mc-mark" aria-hidden="true" />
+              <div className="s2-bubble">
+                <div className="s2-confirm-photo">
+                  <img src={photos.grandma} alt="A woman in a yellow scarf holding a child" />
+                  <span className="s2-face-ring" aria-hidden="true" />
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  <span className="s2-data">Surulere · from photo data</span>
+                  <span className="s2-data">Dec 1987 · from photo data</span>
+                </div>
+                <div>Is this <b>Grandma</b>? She's tagged in 9 photos from this street.</div>
+                {confirm === "pending" ? (
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button type="button" className="v2-btn v2-btn-primary" style={{ flex: 1, padding: 0 }} onClick={() => setConfirm("yes")}>Yes</button>
+                    <button type="button" className="v2-btn v2-btn-quiet" style={{ flex: 1, padding: 0 }} onClick={() => setConfirm("no")}>Not quite</button>
+                    <button type="button" className="v2-btn v2-btn-quiet" style={{ flex: 1.3, padding: 0 }} onClick={() => setConfirm("asked")}>Ask family</button>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span className="s2-sub">{confirm === "yes" ? "You said yes." : confirm === "no" ? "You said not quite." : "You asked the family."}</span>
+                    <button type="button" className="v2-linkish" onClick={() => setConfirm("pending")}>Change</button>
+                  </div>
+                )}
+              </div>
+            </div>
+            {[...thread, ...sent].map((msg) =>
+              msg.from === "voice" ? (
+                <div key={msg.id} className="s2-msg them">
+                  <img src={msg.img} alt={msg.who} className="s2-avatar" />
+                  <span className="s2-voice small">
+                    <span className="s2-voice-icon" aria-hidden="true">
+                      <svg width="10" height="10" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#c6f25a" /></svg>
+                    </span>
+                    <span>{msg.who} · voice note {msg.length}</span>
+                  </span>
+                </div>
+              ) : msg.from === "relative" ? (
+                <div key={msg.id} className="s2-msg them">
+                  <img src={msg.img} alt={msg.who} className="s2-avatar" />
+                  <div className="s2-bubble them">{msg.text}</div>
+                </div>
+              ) : msg.from === "me" ? (
+                <div key={msg.id} className="s2-msg them">
+                  <span className="s2-avatar me" aria-hidden="true">You</span>
+                  <div className="s2-bubble them">{msg.text}</div>
+                </div>
+              ) : (
+                <div key={msg.id} className="s2-msg mc">
+                  <span className="s2-mc-mark" aria-hidden="true" />
+                  <div className="s2-bubble">{msg.text}</div>
+                </div>
+              ),
+            )}
+          </div>
+          <form className="s2-compose" onSubmit={send}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {["Ask cousins about 1990", "What song was playing?"].map((s) => (
+                <button key={s} type="button" className="s2-chip" onClick={() => setDraft(s)}>{s}</button>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <label htmlFor="s2-ask" className="sr-only">Ask your family or MemoryCube</label>
+              <input id="s2-ask" className="s2-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask your family or MemoryCube…" />
+              <button type="submit" className="v2-btn v2-btn-primary" disabled={!draft.trim()}>Send</button>
+            </div>
           </form>
         </aside>
       </div>
+
+      {toast && <div className="s2-toast" role="status">{toast}</div>}
       {storyOpen && <StoryPlayer onClose={() => setStoryOpen(false)} />}
     </div>
   );

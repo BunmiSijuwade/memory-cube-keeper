@@ -176,3 +176,74 @@
 .v2-compare-tag { position: absolute; bottom: 12px; padding: 6px 10px; border-radius: 6px; background: rgba(14,16,36,.82); font-size: 13px; }
 .v2-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 12px; background: #161935; border: 1px solid #2a2e55; }
 .v2-card-eye { font-size: 12px; letter-spacing: 3px; color: var(--v2-accent); }
+
+/* Studio, own direction */
+.s2 { min-height: 100vh; background: #100d18; color: #edeaf3; display: flex; flex-direction: column; }
+.s2-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 28px; border-bottom: 1px solid #2a2438; }
+.s2-logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; letter-spacing: 4px; font-size: 14px; text-decoration: none; }
+.s2-divider { width: 1px; height: 36px; background: #2a2438; }
+.s2-title { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 30px; letter-spacing: 1px; line-height: 1; }
+.s2-sub { font-size: 13px; color: #b4afc4; }
+.s2-faces { display: flex; align-items: center; }
+.s2-faces img, .s2-more { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #100d18; }
+.s2-more { margin-left: -10px; background: #2a2438; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; color: #d4d0de; }
+.s2-ring-wrap { display: flex; align-items: center; gap: 10px; }
+.s2-ring { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.s2-ring span { width: 32px; height: 32px; border-radius: 50%; background: #100d18; display: flex; align-items: center; justify-content: center; font: 10px 'JetBrains Mono', monospace; }
+.s2-body { flex: 1; display: flex; flex-wrap: wrap; min-height: 0; }
+.s2-main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; }
+.s2-top { flex: 1; display: flex; flex-wrap: wrap; gap: 28px; padding: 24px 28px 10px; }
+.s2-cube-col { flex: 0 1 320px; min-width: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; position: relative; padding: 50px 0 10px; }
+.s2-cube-glow { position: absolute; left: 50%; top: 42%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; background: radial-gradient(circle, rgba(192,132,252,.24), rgba(192,132,252,0) 62%); pointer-events: none; }
+.s2-chapters { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 30px; }
+.s2-chip { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #4a4260; background: transparent; color: #d4d0de; font: 500 13px Inter, sans-serif; cursor: pointer; }
+.s2-chip:hover { background: #1c1828; }
+.s2-chip.on { background: #2e2140; border-color: #c084fc; color: #f2eaff; }
+.s2-moment { flex: 1 1 420px; min-width: 0; min-height: 420px; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid #2a2438; }
+.s2-moment > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: v2Fade .6s ease-out both; }
+.s2-moment-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,13,24,.55) 0%, rgba(16,13,24,0) 28%, rgba(16,13,24,0) 40%, rgba(16,13,24,.94) 100%); }
+.s2-tags { position: absolute; left: 18px; top: 16px; right: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+.s2-tags span { padding: 7px 12px; border-radius: 6px; background: rgba(16,13,24,.82); font-size: 13px; }
+.s2-moment-copy { position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; flex-direction: column; gap: 12px; }
+.s2-moment-copy h2 { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(32px, 3.4vw, 44px); line-height: 1; letter-spacing: 1px; }
+.s2-voice { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 7px; border-radius: 999px; background: #c6f25a; color: #14081f; font-size: 13px; font-weight: 600; }
+.s2-voice.small { padding: 6px 12px 6px 6px; }
+.s2-voice-icon { width: 28px; height: 28px; border-radius: 50%; background: #14081f; display: inline-flex; align-items: center; justify-content: center; }
+.s2-wave { display: inline-flex; align-items: center; gap: 2px; }
+.s2-wave span { width: 3px; border-radius: 2px; background: #14081f; }
+.s2-quote { font-size: 14px; color: #ece7f4; font-style: italic; }
+.s2-years { padding: 14px 28px 20px; border-top: 1px solid #2a2438; }
+.s2-years-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.s2-years-head h2 { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 22px; letter-spacing: 1px; }
+.s2-strip { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; padding: 4px 2px 2px; }
+.s2-tile { flex: 1 0 56px; min-width: 56px; display: flex; flex-direction: column; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; transition: opacity .2s; }
+.s2-tile-img { position: relative; display: block; height: 62px; border-radius: 6px; overflow: hidden; outline: 1px solid rgba(255,255,255,.08); }
+.s2-tile:not(.faded) .s2-tile-img { height: 86px; }
+.s2-tile.faded .s2-tile-img img { filter: grayscale(.85) brightness(.6); }
+.s2-tile.sel .s2-tile-img { outline: 2px solid #c084fc; outline-offset: 2px; box-shadow: 0 0 20px rgba(192,132,252,.5); }
+.s2-tile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.s2-tile-label { font: 11px 'JetBrains Mono', monospace; text-align: center; color: #b4afc4; }
+.s2-tile.sel .s2-tile-label { color: #f2eaff; }
+.s2-badge { position: absolute; font-size: 10px; font-weight: 700; }
+.s2-badge.voice { right: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #c6f25a; color: #14081f; display: flex; align-items: center; justify-content: center; font-size: 8px; }
+.s2-badge.story { left: 4px; bottom: 4px; padding: 2px 5px; border-radius: 4px; background: #f08ca8; color: #2a0f18; }
+.s2-family { flex: 1 1 340px; max-width: 100%; border-left: 1px solid #2a2438; display: flex; flex-direction: column; background: #141120; }
+.s2-family-title { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 26px; letter-spacing: 1px; line-height: 1; }
+.s2-thread { flex: 1; padding: 6px 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: 520px; }
+.s2-msg { display: flex; gap: 10px; align-items: flex-start; }
+.s2-msg.them { flex-direction: row-reverse; }
+.s2-mc-mark { width: 20px; height: 20px; margin: 6px 5px 0; flex-shrink: 0; border-radius: 4px; background: #c084fc; transform: rotate(45deg); }
+.s2-bubble { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 4px 12px 12px 12px; background: #221c33; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; gap: 10px; }
+.s2-bubble.them { flex: 0 1 auto; border-radius: 12px 4px 12px 12px; background: #2e2140; }
+.s2-avatar { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+.s2-avatar.me { background: #c084fc; color: #14081f; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.s2-confirm-photo { position: relative; height: 104px; border-radius: 8px; overflow: hidden; }
+.s2-confirm-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.s2-face-ring { position: absolute; left: 58%; top: 8%; width: 72px; height: 72px; border-radius: 50%; border: 2px solid #c084fc; box-shadow: 0 0 12px rgba(192,132,252,.7); }
+.s2-data { padding: 4px 8px; border-radius: 6px; background: #2e2140; font-size: 12px; color: #d4d0de; }
+.s2-compose { padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+.s2-input { flex: 1; min-width: 0; min-height: 48px; border-radius: 10px; border: 1px solid #c084fc; background: #1b1628; color: #edeaf3; padding: 0 14px; font: 400 14px Inter, sans-serif; }
+.s2-input::placeholder { color: #9f9ab2; }
+.s2-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 18px; border-radius: 10px; background: #2e2140; border: 1px solid #c084fc; font-size: 14px; z-index: 40; }
+@media (max-width: 1000px) { .s2-family { border-left: 0; border-top: 1px solid #2a2438; } .s2-thread { max-height: none; } }
+@media (max-width: 640px) { .s2-head, .s2-top, .s2-years { padding-left: 16px; padding-right: 16px; } .s2-divider { display: none; } .s2-moment { min-height: 520px; } }
