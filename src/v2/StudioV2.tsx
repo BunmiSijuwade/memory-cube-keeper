@@ -27,7 +27,7 @@ export default function StudioV2() {
   return (
     <div className="v2-root v2-studio">
       <header className="v2-bar">
-        <Link to="/v2" className="v2-logo" style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 44, fontWeight: 700, letterSpacing: 5, fontSize: 14, textDecoration: "none" }}>
+        <Link to="/" className="v2-logo" style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 44, fontWeight: 700, letterSpacing: 5, fontSize: 14, textDecoration: "none" }}>
           <span className="v2-logo-mark" aria-hidden="true" />
           MEMORYCUBE
         </Link>

@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { CubeProvider } from "@/context/CubeContext";
 import Index from "./pages/Index";
 import BuildPage from "./pages/BuildPage";
@@ -12,7 +12,7 @@ import EventPage from "./pages/EventPage";
 import NotFound from "./pages/NotFound";
 import { lazy, Suspense } from "react";
 
-// v0.2 concept pages, loaded only when visited so the v0.1 app is unaffected
+// New homepage and studio. The v0.1 homepage lives on at /classic.
 const HomeV2 = lazy(() => import("./v2/HomeV2"));
 const StudioV2 = lazy(() => import("./v2/StudioV2"));
 
@@ -26,14 +26,16 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<Suspense fallback={null}><HomeV2 /></Suspense>} />
+            <Route path="/studio" element={<Suspense fallback={null}><StudioV2 /></Suspense>} />
+            <Route path="/classic" element={<Index />} />
             <Route path="/build" element={<BuildPage />} />
             <Route path="/cube" element={<CubePage />} />
             <Route path="/cube/:id" element={<CubePage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/event/:token" element={<EventPage />} />
-            <Route path="/v2" element={<Suspense fallback={null}><HomeV2 /></Suspense>} />
-            <Route path="/v2/studio" element={<Suspense fallback={null}><StudioV2 /></Suspense>} />
+            <Route path="/v2" element={<Navigate to="/" replace />} />
+            <Route path="/v2/studio" element={<Navigate to="/studio" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

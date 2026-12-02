@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import PhotoCube from "./PhotoCube";
 import { photos } from "./data";
 import "./v2.css";
@@ -19,6 +22,20 @@ const steps = [
 
 export default function HomeV2() {
   useV2Fonts();
+  const [signedIn, setSignedIn] = useState(false);
+  const [signInError, setSignInError] = useState("");
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => setSignedIn(!!session?.user));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session?.user));
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const signIn = async () => {
+    setSignInError("");
+    const { error } = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/dashboard" });
+    if (error) setSignInError("Sign-in didn't work. Please try again.");
+  };
   return (
     <div className="v2-root v2-home">
       {stars.map((s, i) => (
@@ -26,14 +43,18 @@ export default function HomeV2() {
       ))}
       <div className="v2-home-inner">
         <nav className="v2-nav" aria-label="Main">
-          <Link to="/v2" className="v2-logo" aria-label="MemoryCube home">
+          <Link to="/" className="v2-logo" aria-label="MemoryCube home">
             <span className="v2-logo-mark" aria-hidden="true" />
             MEMORYCUBE
           </Link>
           <div style={{ flex: 1 }} />
           <a href="#how" className="v2-hide-sm">How it works</a>
-          <Link to="/v2/studio" className="v2-hide-sm">Demo</Link>
-          <Link to="/dashboard">Sign in</Link>
+          <Link to="/studio" className="v2-hide-sm">Demo</Link>
+          {signedIn ? (
+            <Link to="/dashboard">My cubes</Link>
+          ) : (
+            <button type="button" onClick={signIn} className="v2-nav-btn">Sign in</button>
+          )}
         </nav>
 
         <main className="v2-hero">
@@ -45,9 +66,10 @@ export default function HomeV2() {
             </p>
             <div className="v2-hero-ctas">
               <Link to="/build" className="v2-btn v2-btn-primary v2-btn-lg">Connect Google Photos</Link>
-              <Link to="/v2/studio" className="v2-btn v2-btn-quiet v2-btn-lg">Try the Lagos demo</Link>
+              <Link to="/studio" className="v2-btn v2-btn-quiet v2-btn-lg">Try the Lagos demo</Link>
             </div>
             <div className="v2-muted">Private by default. Nothing is shared until you choose.</div>
+            {signInError && <div role="alert" style={{ color: "#ffb4c6", fontSize: 14 }}>{signInError}</div>}
           </div>
           <div className="v2-hero-stage">
             <div className="v2-hero-glow" aria-hidden="true" />
