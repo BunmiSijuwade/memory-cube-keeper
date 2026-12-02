@@ -15,6 +15,8 @@ import { lazy, Suspense } from "react";
 // New homepage and studio. The v0.1 homepage lives on at /classic.
 const HomeV2 = lazy(() => import("./v2/HomeV2"));
 const StudioV2 = lazy(() => import("./v2/StudioV2"));
+const ReliveV2 = lazy(() => import("./v2/ReliveV2"));
+const RestoreV2 = lazy(() => import("./v2/RestoreV2"));
 
 const queryClient = new QueryClient();
 
@@ -28,6 +30,8 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Suspense fallback={null}><HomeV2 /></Suspense>} />
             <Route path="/studio" element={<Suspense fallback={null}><StudioV2 /></Suspense>} />
+            <Route path="/relive" element={<Suspense fallback={null}><ReliveV2 /></Suspense>} />
+            <Route path="/restore" element={<Suspense fallback={null}><RestoreV2 /></Suspense>} />
             <Route path="/classic" element={<Index />} />
             <Route path="/build" element={<BuildPage />} />
             <Route path="/cube" element={<CubePage />} />

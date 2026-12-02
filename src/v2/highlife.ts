@@ -162,3 +162,96 @@ export class Highlife {
     src.stop(t + 0.07);
   }
 }
+
+/** Street ambience: traffic rumble, crowd hiss and the odd bus horn. Generated, no files. */
+export class StreetAmbience {
+  private ctx: AudioContext | null = null;
+  private street: GainNode | null = null;
+  private horns: GainNode | null = null;
+  private hornTimer = 0;
+  private src: AudioBufferSourceNode | null = null;
+
+  private ensure() {
+    if (this.ctx) return this.ctx;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    const ctx = new AC();
+    this.ctx = ctx;
+    const len = ctx.sampleRate * 4;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      // brown-ish noise: low rumble of traffic and voices
+      last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+      d[i] = last * 3.2;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 900;
+    this.street = ctx.createGain();
+    this.street.gain.value = 0;
+    src.connect(lp).connect(this.street).connect(ctx.destination);
+    src.start();
+    this.src = src;
+    this.horns = ctx.createGain();
+    this.horns.gain.value = 0;
+    this.horns.connect(ctx.destination);
+    return ctx;
+  }
+
+  setStreet(on: boolean) {
+    const ctx = this.ensure();
+    if (!ctx || !this.street) return;
+    void ctx.resume();
+    this.street.gain.setTargetAtTime(on ? 0.5 : 0, ctx.currentTime, 0.4);
+  }
+
+  setHorns(on: boolean) {
+    const ctx = this.ensure();
+    if (!ctx || !this.horns) return;
+    void ctx.resume();
+    this.horns.gain.setTargetAtTime(on ? 0.12 : 0, ctx.currentTime, 0.1);
+    window.clearTimeout(this.hornTimer);
+    if (!on) return;
+    const loop = () => {
+      this.honk();
+      this.hornTimer = window.setTimeout(loop, 2500 + Math.random() * 5000);
+    };
+    this.hornTimer = window.setTimeout(loop, 800);
+  }
+
+  private honk() {
+    const ctx = this.ctx;
+    if (!ctx || !this.horns) return;
+    const t = ctx.currentTime;
+    const beeps = Math.random() > 0.5 ? 2 : 1;
+    const base = 330 + Math.random() * 120;
+    for (let b = 0; b < beeps; b++) {
+      const s = t + b * 0.22;
+      [base, base * 1.26].forEach((f) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "square";
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(0.5, s + 0.02);
+        g.gain.setValueAtTime(0.5, s + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + 0.18);
+        o.connect(g).connect(this.horns!);
+        o.start(s);
+        o.stop(s + 0.2);
+      });
+    }
+  }
+
+  close() {
+    window.clearTimeout(this.hornTimer);
+    try { this.src?.stop(); } catch { /* already stopped */ }
+    void this.ctx?.close();
+    this.ctx = null;
+  }
+}

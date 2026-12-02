@@ -139,8 +139,9 @@ export default function StudioV2() {
                 “We always got off one stop early so we could buy puff-puff from the woman by the kiosk.” <span style={{ color: "#a2a4ac" }}>· Grandma</span>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                <button type="button" className="v2-btn v2-btn-primary" onClick={openStory}>Play “Christmas in Lagos”</button>
-                <button type="button" className="v2-btn v2-btn-quiet">Add a fragment</button>
+                <Link to="/relive" className="v2-btn v2-btn-primary">Step inside</Link>
+                <button type="button" className="v2-btn v2-btn-quiet" onClick={openStory}>Play “Christmas in Lagos”</button>
+                <Link to="/restore" className="v2-btn v2-btn-quiet">See what's restored</Link>
               </div>
             </div>
           </section>
