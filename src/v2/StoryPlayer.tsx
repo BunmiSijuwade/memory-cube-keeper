@@ -6,19 +6,9 @@ type Props = { onClose: () => void };
 
 const story = christmasInLagos;
 const last = story.scenes.length - 1;
+const hasRecordings = story.scenes.some((sc) => sc.audio);
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  if (!("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  const prefs = ["en-NG", "en-GB", "en-ZA", "en-AU", "en-US"];
-  for (const lang of prefs) {
-    const v = voices.find((x) => x.lang === lang || x.lang.replace("_", "-") === lang);
-    if (v) return v;
-  }
-  return voices.find((v) => v.lang.startsWith("en")) ?? null;
-}
-
-/** Full-screen story with narration (browser voice), captions and a generated highlife groove. */
+/** Full-screen story with captions, a generated highlife groove, and recorded narration when a scene has one. */
 export default function StoryPlayer({ onClose }: Props) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -29,11 +19,16 @@ export default function StoryPlayer({ onClose }: Props) {
   const token = useRef(0);
   const timer = useRef(0);
   const closeBtn = useRef<HTMLButtonElement>(null);
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const stopSpeech = () => {
     window.clearTimeout(timer.current);
-    if (canSpeak) window.speechSynthesis.cancel();
+    if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
     musicRef.current?.duck(false);
   };
 
@@ -57,26 +52,21 @@ export default function StoryPlayer({ onClose }: Props) {
           }
         }, 1300);
       };
-      if (voice && canSpeak) {
-        const u = new SpeechSynthesisUtterance(scene.line);
-        const v = pickVoice();
-        if (v) u.voice = v;
-        u.rate = 0.92;
-        u.pitch = 1;
-        u.onstart = () => musicRef.current?.duck(true);
-        u.onend = advance;
-        u.onerror = advance;
-        window.speechSynthesis.speak(u);
-        // safety net if the browser never fires onend
-        window.setTimeout(() => {
-          if (my === token.current && !window.speechSynthesis.speaking) advance();
-        }, Math.max(9000, scene.line.length * 95));
-      } else {
+      const captionsOnly = () => {
         timer.current = window.setTimeout(advance, Math.max(5500, scene.line.length * 65));
+      };
+      if (voice && scene.audio) {
+        const audio = new Audio(scene.audio);
+        audioRef.current = audio;
+        audio.onended = advance;
+        audio.onerror = captionsOnly;
+        musicRef.current?.duck(true);
+        audio.play().catch(captionsOnly);
+      } else {
+        captionsOnly();
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [voice, canSpeak],
+    [voice],
   );
 
   // start on open (the click that opened the player counts as the user gesture for audio)
@@ -84,12 +74,11 @@ export default function StoryPlayer({ onClose }: Props) {
     musicRef.current = new Highlife();
     if (music) musicRef.current.start();
     closeBtn.current?.focus();
-    if (canSpeak) window.speechSynthesis.getVoices();
     play(0);
     return () => {
       token.current++;
       window.clearTimeout(timer.current);
-      if (canSpeak) window.speechSynthesis.cancel();
+      audioRef.current?.pause();
       musicRef.current?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,7 +137,6 @@ export default function StoryPlayer({ onClose }: Props) {
 
   const toggleVoice = () => {
     setVoice((v) => !v);
-    if (canSpeak) window.speechSynthesis.cancel();
   };
 
   // re-run the current scene with the new voice setting
@@ -200,7 +188,7 @@ export default function StoryPlayer({ onClose }: Props) {
         <button type="button" className="v2-btn v2-btn-quiet v2-story-glass" aria-pressed={music} onClick={toggleMusic}>
           Music {music ? "on" : "off"}
         </button>
-        {canSpeak && (
+        {hasRecordings && (
           <button type="button" className="v2-btn v2-btn-quiet v2-story-glass" aria-pressed={voice} onClick={toggleVoice}>
             Narration {voice ? "on" : "off"}
           </button>

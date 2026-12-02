@@ -3,7 +3,8 @@ import { photos } from "./data";
 const px = (id: string, slug: string, w = 1400) =>
   `https://images.pexels.com/photos/${id}/${slug}?auto=compress&cs=tinysrgb&w=${w}`;
 
-export type Scene = { img: string; alt: string; place: string; line: string };
+/** audio: optional recorded narration for the scene, e.g. "/story/christmas-1.mp3" in the public folder. */
+export type Scene = { img: string; alt: string; place: string; line: string; audio?: string };
 
 /** Demo story. Photos are Pexels stock placeholders; the words are sample narration. */
 export const christmasInLagos: { title: string; year: string; scenes: Scene[] } = {
