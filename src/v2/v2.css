@@ -195,8 +195,8 @@
 .s2-top { flex: 1; display: flex; flex-wrap: wrap; gap: 28px; padding: 24px 28px 10px; }
 .s2-cube-col { flex: 0 1 320px; min-width: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; position: relative; padding: 50px 0 10px; }
 .s2-cube-glow { position: absolute; left: 50%; top: 42%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; background: radial-gradient(circle, rgba(192,132,252,.24), rgba(192,132,252,0) 62%); pointer-events: none; }
-.s2-chapters { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 30px; }
-.s2-chip { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #4a4260; background: transparent; color: #d4d0de; font: 500 13px Inter, sans-serif; cursor: pointer; }
+.s2-chapters { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 64px; }
+.s2-chip { min-height: 44px; padding: 0 12px; white-space: nowrap; border-radius: 8px; border: 1px solid #4a4260; background: transparent; color: #d4d0de; font: 500 13px Inter, sans-serif; cursor: pointer; }
 .s2-chip:hover { background: #1c1828; }
 .s2-chip.on { background: #2e2140; border-color: #c084fc; color: #f2eaff; }
 .s2-moment { flex: 1 1 420px; min-width: 0; min-height: 420px; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid #2a2438; }
@@ -247,3 +247,5 @@
 .s2-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 18px; border-radius: 10px; background: #2e2140; border: 1px solid #c084fc; font-size: 14px; z-index: 40; }
 @media (max-width: 1000px) { .s2-family { border-left: 0; border-top: 1px solid #2a2438; } .s2-thread { max-height: none; } }
 @media (max-width: 640px) { .s2-head, .s2-top, .s2-years { padding-left: 16px; padding-right: 16px; } .s2-divider { display: none; } .s2-moment { min-height: 520px; } }
+
+.s2-bubble .v2-btn { white-space: nowrap; font-size: 14px; }
