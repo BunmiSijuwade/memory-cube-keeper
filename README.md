@@ -20,7 +20,7 @@ Features
 🔐 Google authentication via Supabase
 📸 Photo upload to each of the 6 cube faces
 🎲 Interactive 3D viewer built with Three.js — rotate, zoom, explore
-✍️ AI-generated memory stories using Claude AI
+✍️ AI-generated memory stories using Google Gemini
 🔗 Public share links — anyone can view your cube, no account needed
 📱 Mobile friendly
 
@@ -30,7 +30,7 @@ Frontend: React + TypeScript
 3D Rendering: Three.js
 Backend: Supabase (auth, database, storage)
 Deployment: Vercel
-AI: Claude AI (for memory story generation)
+AI: Google Gemini 3 Flash via Lovable AI gateway (for memory story generation)
 Development: Lovable (AI-assisted rapid prototyping)
 
 How it works
