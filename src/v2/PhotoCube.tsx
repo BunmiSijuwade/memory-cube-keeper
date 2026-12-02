@@ -64,7 +64,7 @@ export default function PhotoCube({ size = 300, compact = false, showControls = 
   const gap = compact ? 3 : 6;
 
   return (
-    <div className="v2-cube-wrap">
+    <div className="v2-cube-wrap" style={{ gap: Math.round(size * 0.42) }}>
       <div
         className="v2-cube-stage"
         onPointerDown={onDown}
