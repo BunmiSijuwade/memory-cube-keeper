@@ -6,8 +6,6 @@ import { paintArt, PaletteKey } from "@/lib/artEngine";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { signPhotos } from "@/lib/cubePhotos";
-import { Share2 } from "lucide-react";
-import ShareModal from "@/components/ShareModal";
 import Lightbox, { LightboxPhoto } from "@/components/Lightbox";
 import PermissionBadge from "@/components/PermissionBadge";
 import NavBar from "@/components/NavBar";
@@ -117,7 +115,6 @@ const CubePage: React.FC = () => {
   const [breadcrumb, setBreadcrumb] = useState<{ name: string; faces: CubeFace[] }[]>([]);
   const [currentFaces, setCurrentFaces] = useState<CubeFace[]>(faces);
   const [activeCluster, setActiveCluster] = useState("neighbourhood");
-  const [shareOpen, setShareOpen] = useState(false);
   const [cubeOpacity, setCubeOpacity] = useState(1);
 
   /* New state for lightbox */
@@ -761,20 +758,6 @@ const CubePage: React.FC = () => {
                 ← BACK
               </button>
             )}
-            <button
-              onClick={() => setShareOpen(true)}
-              style={{
-                background: "none",
-                border: "1px solid var(--mc-border)",
-                borderRadius: 8,
-                padding: 6,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              <Share2 size={14} style={{ color: "var(--mc-muted)" }} />
-            </button>
           </div>
         }
       />
@@ -1138,16 +1121,6 @@ const CubePage: React.FC = () => {
         />
       )}
 
-      {/* ── SHARE MODAL ── */}
-      {shareOpen && (
-        <ShareModal
-          eventId=""
-          eventName={activeFace?.name || "My Cube"}
-          shareToken="demo-token"
-          contributeEnabled={true}
-          onClose={() => setShareOpen(false)}
-        />
-      )}
     </div>
   );
 };
