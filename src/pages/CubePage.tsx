@@ -5,6 +5,7 @@ import { useCube, CubeFace } from "@/context/CubeContext";
 import { paintArt, PaletteKey } from "@/lib/artEngine";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { signPhotos } from "@/lib/cubePhotos";
 import { Share2 } from "lucide-react";
 import ShareModal from "@/components/ShareModal";
 import Lightbox, { LightboxPhoto } from "@/components/Lightbox";
@@ -73,7 +74,7 @@ const CubePage: React.FC = () => {
       }
       const cube = data as any;
       setDbCubeName(cube.name || "");
-      setDbPhotoUrls(cube.photos || []);
+      setDbPhotoUrls(await signPhotos(cube.photos));
       setDbLoading(false);
     };
     fetchCube();

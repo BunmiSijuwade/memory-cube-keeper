@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, Trash2 } from "lucide-react";
 import NavBar from "@/components/NavBar";
+import { CUBE_BUCKET, signPhotos, toPhotoPath } from "@/lib/cubePhotos";
 
 interface Cube {
   id: string;
@@ -14,6 +15,7 @@ interface Cube {
 const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [cubes, setCubes] = useState<Cube[]>([]);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -32,7 +34,12 @@ const DashboardPage: React.FC = () => {
       if (error) {
         console.error("Failed to fetch cubes:", error);
       } else {
-        setCubes((data as Cube[]) || []);
+        const list = (data as Cube[]) || [];
+        setCubes(list);
+        const pairs = await Promise.all(
+          list.map(async (c) => [c.id, (await signPhotos(c.photos?.slice(0, 1)))[0]] as const)
+        );
+        setThumbs(Object.fromEntries(pairs.filter(([, url]) => url)));
       }
       setLoading(false);
     };
@@ -41,8 +48,14 @@ const DashboardPage: React.FC = () => {
   }, [navigate]);
 
   const deleteCube = async (id: string) => {
+    const paths = (cubes.find((c) => c.id === id)?.photos ?? []).map(toPhotoPath).filter((p): p is string => !!p);
     const { error } = await supabase.from("cubes").delete().eq("id", id);
     if (!error) {
+      // Deleting a cube deletes its photos too.
+      if (paths.length) {
+        const { error: removeErr } = await supabase.storage.from(CUBE_BUCKET).remove(paths);
+        if (removeErr) console.error("Failed to delete photos:", removeErr);
+      }
       setCubes((prev) => prev.filter((c) => c.id !== id));
     }
   };
@@ -96,7 +109,7 @@ const DashboardPage: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {cubes.map((cube) => {
-              const thumb = cube.photos?.[0];
+              const thumb = thumbs[cube.id];
               return (
                 <div
                   key={cube.id}
