@@ -98,7 +98,7 @@ const BuildPage: React.FC = () => {
 
       // Step 1: Upload photos
       setCurrentStep(1);
-      const photoUrls: string[] = [];
+      const photoPaths: string[] = [];
 
       for (const file of photoFiles) {
         const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -113,15 +113,11 @@ const BuildPage: React.FC = () => {
           continue;
         }
 
-        const { data: urlData } = supabase.storage
-          .from("cube-photos")
-          .getPublicUrl(filePath);
-        if (urlData?.publicUrl) {
-          photoUrls.push(urlData.publicUrl);
-        }
+        // Save the path, not a link: photos are private and links are made when a cube is opened.
+        photoPaths.push(filePath);
       }
 
-      if (photoUrls.length === 0) {
+      if (photoPaths.length === 0) {
         toast.error("No photos were uploaded successfully");
         setIsBuilding(false);
         setCurrentStep(-1);
@@ -136,7 +132,7 @@ const BuildPage: React.FC = () => {
           id: cubeId,
           user_id: userId,
           name: cubeName.trim() || "My Cube",
-          photos: photoUrls,
+          photos: photoPaths,
         });
 
       if (insertErr) {
