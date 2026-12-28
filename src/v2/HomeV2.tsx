@@ -89,6 +89,11 @@ export default function HomeV2() {
             </div>
           ))}
         </section>
+
+        <footer className="v2-muted" style={{ padding: "32px 0 24px" }}>
+          Built by{" "}
+          <a href="https://bunmi-portfolio.vercel.app/" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 4 }}>Bunmi Sijuwade</a>
+        </footer>
       </div>
     </div>
   );
