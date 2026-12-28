@@ -15,7 +15,7 @@ const stars = Array.from({ length: 60 }, (_, i) => ({
 }));
 
 const steps = [
-  { n: "Step 1", t: "Connect your photos", b: "Google Photos or upload. We read where and when each was taken.", img: photos.crossing },
+  { n: "Step 1", t: "Add your photos", b: "Upload the ones you want to keep together, from your phone or computer.", img: photos.crossing },
   { n: "Step 2", t: "Your cube builds itself", b: "Places, people and years become faces you can turn and open.", img: photos.family },
   { n: "Step 3", t: "Step back inside", b: "Open any moment with its sound, sky and the stories of who was there.", img: photos.danfo },
 ];
@@ -65,7 +65,7 @@ export default function HomeV2() {
               with the sounds and stories that go with them.
             </p>
             <div className="v2-hero-ctas">
-              <Link to="/build" className="v2-btn v2-btn-primary v2-btn-lg">Connect Google Photos</Link>
+              <Link to="/build" className="v2-btn v2-btn-primary v2-btn-lg">Add your photos</Link>
               <Link to="/studio" className="v2-btn v2-btn-quiet v2-btn-lg">Try the Lagos demo</Link>
             </div>
             <div className="v2-muted">Private by default. Nothing is shared until you choose.</div>
